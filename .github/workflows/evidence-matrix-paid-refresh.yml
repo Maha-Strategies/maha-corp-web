@@ -1,30 +1,39 @@
 name: Evidence Matrix publisher-funded refresh
-run-name: Index Trial Registry Evidence Handoff (0.195950 USDC cap)
+run-name: Index 62 frozen workflows (10.064807 USDC cap)
 
 # Manual only. This branch cannot dispatch any other payment job.
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'PUBLISHER_FUNDED_WORKFLOW_TRIAL_ONLY_ONCE_MAX_195950'
+        description: 'PUBLISHER_FUNDED_WORKFLOW_SIXTY_TWO_ONCE_MAX_10064807'
         required: true
         type: string
 
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: production-x402-bazaar-canary
   cancel-in-progress: false
 
 jobs:
-  workflow-trial-only:
-    if: github.run_attempt == 1 && github.ref == 'refs/heads/codex/workflow-trial-only-20261121' && inputs.confirmation == 'PUBLISHER_FUNDED_WORKFLOW_TRIAL_ONLY_ONCE_MAX_195950'
+  workflow-bazaar-62:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/codex/workflow-bazaar-62-20261122' && inputs.confirmation == 'PUBLISHER_FUNDED_WORKFLOW_SIXTY_TWO_ONCE_MAX_10064807'
     runs-on: ubuntu-latest
-    timeout-minutes: 190
+    timeout-minutes: 350
     environment: production-x402-canary
     env:
-      WORKFLOW_TRIAL_ONLY_CONFIRMATION: ${{ inputs.confirmation }}
+      WORKFLOW_SIXTY_TWO_CONFIRMATION: ${{ inputs.confirmation }}
     steps:
+      - name: Reject repeated dispatches on this one-use branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          first="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/evidence-matrix-paid-refresh.yml/runs?branch=codex%2Fworkflow-bazaar-62-20261122&event=workflow_dispatch&per_page=2" --jq 'if .total_count == 1 then .workflow_runs[0].id else 0 end')"
+          test "$first" = "$GITHUB_RUN_ID"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
@@ -34,21 +43,21 @@ jobs:
       - run: npm install --global npm@11.17.0 --ignore-scripts
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --experimental-strip-types --test test/workflow-final-five-indexing.test.mjs
-      - name: Check the Trial input, quote and public listing
+      - name: Check 62 frozen inputs, prices and listings without paying
         run: node --experimental-strip-types scripts/run-workflow-final-five.mjs --plan
-      - name: Skip if listed, otherwise authorize Trial once and verify its listing
+      - name: Skip listed workflows; make at most one payment per missing workflow; verify before continuing
         env:
           BASE_RPC_URL: ${{ vars.BASE_RPC_URL }}
           X402_BUYER_PRIVATE_KEY: ${{ secrets.X402_BUYER_PRIVATE_KEY }}
-          WORKFLOW_TRIAL_ONLY_EVIDENCE: ${{ runner.temp }}/workflow-trial-only-evidence.json
+          WORKFLOW_SIXTY_TWO_EVIDENCE: ${{ runner.temp }}/workflow-bazaar-62-evidence.json
         run: node --experimental-strip-types scripts/run-workflow-final-five.mjs --pay
       - name: Preserve redacted evidence and encrypted recovery capsules
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: workflow-trial-only-bazaar-${{ github.run_id }}
+          name: workflow-bazaar-62-bazaar-${{ github.run_id }}
           path: |
-            ${{ runner.temp }}/workflow-trial-only-evidence.json
-            ${{ runner.temp }}/workflow-trial-only-evidence.json.encrypted.json
+            ${{ runner.temp }}/workflow-bazaar-62-evidence.json
+            ${{ runner.temp }}/workflow-bazaar-62-evidence.json.encrypted.json
           if-no-files-found: warn
           retention-days: 90

@@ -1,4 +1,5 @@
-import { createCipheriv, createHmac, randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { createHash, createCipheriv, createHmac, randomBytes } from 'node:crypto'
 import { open, rename } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -15,23 +16,23 @@ import { receiptMatchesAuthorization } from '../lib/api-v1/base-proof.ts'
 import { MAHA_PAYEE } from '../lib/x402/merchant-identity.ts'
 import { usdcNetwork } from '../lib/x402/networks.ts'
 
-export const CAP = 195950n
-export const REF = 'refs/heads/codex/workflow-trial-only-20261121'
-export const APPROVAL = 'PUBLISHER_FUNDED_WORKFLOW_TRIAL_ONLY_ONCE_MAX_195950'
-// Keep the original nonce namespace so an earlier authorization cannot be paid again.
-const SCOPE = 'maha-workflow-final-five/2026-11-15'
+export const CAP = 10064807n
+export const REF = 'refs/heads/codex/workflow-bazaar-62-20261122'
+export const APPROVAL = 'PUBLISHER_FUNDED_WORKFLOW_SIXTY_TWO_ONCE_MAX_10064807'
+// Stable namespace for this never-before-submitted frozen batch; a rerun is also forbidden.
+const SCOPE = 'maha-workflow-62/2026-11-22'
 const ORIGIN = 'https://www.mahastrategies.com'
 const CDP = 'https://api.cdp.coinbase.com/platform/v2/x402'
 const WALLET = '0x7b7ff44288fade4a1829aba2584dfceb952146f2'
 const NETWORK = 'eip155:8453'
 const usdc = usdcNetwork(NETWORK)
-const frozen = [
-  ["workflow-trial-registry-evidence-handoff","/api/v1/intel/workflows/trial-registry-evidence-handoff","195950","20185f943789d93df226c0d8bdbe869ef8f46a0080525dd177b2733a4a26a063","491b8003a881c678be9ccbd40e64f7a3db02550fd0feef2a0181f0ee0a8bbc0a"]
-]
+const manifest = readFileSync(new URL('./workflow-62-pins.json',import.meta.url))
+if(createHash('sha256').update(manifest).digest('hex')!=='ca965776c59e43d0c8fb88babfd3523a2b7978149a4bcb215518feae11cf9ded')throw Error('manifest_digest_mismatch')
+const frozen=JSON.parse(manifest)
 export const TARGETS = Object.freeze(frozen.map(([id,path,amount,plan,input]) =>
   Object.freeze({id,path,amount,planHash:'sha256:'+plan,inputHash:'sha256:'+input})))
-if (TARGETS.length!==1 || new Set(TARGETS.map(e=>e.id)).size!==1
-  || new Set(TARGETS.map(e=>e.path)).size!==1 || TARGETS.reduce((n,e)=>n+BigInt(e.amount),0n)!==CAP) throw Error('incorrect_batch_or_cap')
+if (TARGETS.length!==62 || new Set(TARGETS.map(e=>e.id)).size!==62
+  || new Set(TARGETS.map(e=>e.path)).size!==62 || TARGETS.reduce((n,e)=>n+BigInt(e.amount),0n)!==CAP) throw Error('incorrect_batch_or_cap')
 const fail = (code) => { throw Error(code) }
 const post = (body) => ({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
 const merchantTransport = (url, init={}) => {
@@ -161,7 +162,7 @@ export async function sequence(targets, isListed, buy, confirmListing, event=asy
 function guard(){
   const e=process.env
   if(e.GITHUB_ACTIONS!=='true'||e.GITHUB_REPOSITORY!=='Maha-Strategies/maha-corp-web'||e.GITHUB_REF!==REF||e.GITHUB_RUN_ATTEMPT!=='1'
-    ||e.WORKFLOW_TRIAL_ONLY_CONFIRMATION!==APPROVAL||!e.WORKFLOW_TRIAL_ONLY_EVIDENCE||dirname(e.WORKFLOW_TRIAL_ONLY_EVIDENCE)!==e.RUNNER_TEMP)
+    ||e.WORKFLOW_SIXTY_TWO_CONFIRMATION!==APPROVAL||!e.WORKFLOW_SIXTY_TWO_EVIDENCE||dirname(e.WORKFLOW_SIXTY_TWO_EVIDENCE)!==e.RUNNER_TEMP)
     fail('protected_exact_branch_and_confirmation_required')
 }
 async function saveJson(path,value){
@@ -174,10 +175,11 @@ async function saveJson(path,value){
 async function run(mode){
   if(!['--plan','--pay'].includes(mode)||process.argv.length!==3)fail('explicit_mode_required')
   if(mode==='--pay')guard()
-  const inputs=new Map()
-  for(const e of TARGETS){inputs.set(e.id,await readTarget(e));console.log(JSON.stringify({id:e.id,status:'unsigned_valid',amount:e.amount}))}
   let index=await snapshot()
-  if(mode==='--plan'){const listed=[];for(const e of TARGETS)if(await findExact(e,index))listed.push(e.id);console.log(JSON.stringify({cap:String(CAP),listed}));return}
+  if(mode==='--plan'){const listed=[];for(const e of TARGETS){
+    if(await findExact(e,index)){listed.push(e.id);continue}
+    await readTarget(e);console.log(JSON.stringify({id:e.id,status:'unsigned_valid',amount:e.amount}))
+  }console.log(JSON.stringify({cap:String(CAP),listed}));return}
   const k=process.env.X402_BUYER_PRIVATE_KEY?.trim(),rpc=process.env.BASE_RPC_URL?.trim()
   if(!k||!/^0x[a-f0-9]{64}$/i.test(k)||!rpc||new URL(rpc).protocol!=='https:')fail('protected_signer_or_rpc_missing')
   const account=privateKeyToAccount(k),payer=account.address.toLowerCase()
@@ -187,7 +189,7 @@ async function run(mode){
   if(await client.getChainId()!==8453)fail('wrong_payment_chain')
   const balance=await client.readContract({address:usdc.asset,abi,functionName:'balanceOf',args:[account.address]})
   if(balance<CAP)fail('insufficient_balance')
-  const out=process.env.WORKFLOW_TRIAL_ONLY_EVIDENCE, cap=budget(), packets=[]
+  const out=process.env.WORKFLOW_SIXTY_TWO_EVIDENCE, cap=budget(), packets=[]
   const key=createHmac('sha256',k).update(SCOPE+':encrypted-capsule-v1').digest()
   const log={scope:SCOPE,classification:'publisher-funded-operator-activity',customerRevenue:false,automaticRepayment:false,
     state:'in_progress',approvedAtomic:String(CAP),authorizedAtomic:'0',confirmedAtomic:'0',steps:[]}
@@ -198,7 +200,7 @@ async function run(mode){
       index=await snapshot()
       return findExact(e,index)
     },async e=>{
-      const input=inputs.get(e.id),c=contract(e),secret=createHmac('sha256',k).update(SCOPE+':once:'+e.id).digest('hex')
+      const input=await readTarget(e),c=contract(e),secret=createHmac('sha256',k).update(SCOPE+':once:'+e.id).digest('hex')
       const nonce=modularPaymentNonce(e.id,e.inputHash,secret)
       if(await client.readContract({address:usdc.asset,abi,functionName:'authorizationState',args:[account.address,nonce]}))fail('prior_authorization_used_do_not_repay')
       await assertQuote(e,input)
@@ -249,7 +251,7 @@ async function run(mode){
     })
     index=await snapshot()
     for(const e of TARGETS)if(!await findExact(e,index))fail('final_snapshot_incomplete_do_not_repay')
-    log.state='trial_exact_listing_verified';await save();console.log(JSON.stringify({state:log.state,confirmedAtomic:log.confirmedAtomic}))
+    log.state='all_62_exact_listings_verified';await save();console.log(JSON.stringify({state:log.state,confirmedAtomic:log.confirmedAtomic}))
   }catch(err){log.state='stopped_no_repayment';await save();throw err}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)run(process.argv[2]).catch(e=>{

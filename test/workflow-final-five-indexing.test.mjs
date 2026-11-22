@@ -2,10 +2,11 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {CAP,TARGETS,budget,contract,listingMatches,exactFromSurfaces,sequence,requirePassingDelivery} from '../scripts/run-workflow-final-five.mjs'
 test('frozen batch cannot exceed cap or authorize any target twice',()=>{
-  assert.equal(CAP,195950n)
-  assert.deepEqual(TARGETS.map(e=>[e.id,e.amount]),[
-    ["workflow-trial-registry-evidence-handoff","195950"],
-  ])
+  assert.equal(CAP,10064807n)
+  assert.equal(TARGETS.length,62)
+  assert.equal(TARGETS[0].id,'workflow-book-reading-pack-the-maha-principle-guide-v1')
+  assert.equal(TARGETS.at(-1).id,'workflow-quantum-revision-handoff-v1')
+  assert.equal(TARGETS.some(e=>e.id==='workflow-quote-history-handoff-v1'),false)
   assert.equal(TARGETS.some(e=>e.id==='workflow-research-reference-maintenance-v1'),false)
   assert.throws(()=>budget().reserve({id:'workflow-celestial-timing-plan-review-v1',amount:'214993'}),/duplicate_or_unapproved/)
   assert.throws(()=>budget().reserve({id:'workflow-extractive-source-handoff-v1',amount:'244950'}),/duplicate_or_unapproved/)
@@ -40,15 +41,36 @@ test('listing must agree on exact URL, method, chain, asset, amount, and payee',
 test('record listing separately from workflow quality without a second purchase',async()=>{
   for(const overallStatus of ['INCONCLUSIVE','REQUIREMENTS_SATISFIED']){
     const events=[]
-    const run=sequence(TARGETS,async()=>false,async()=>{events.push('buy');return {overallStatus}},
+    const run=sequence(TARGETS.slice(0,1),async()=>false,async()=>{events.push('buy');return {overallStatus}},
       async()=>{events.push('lookup');return true},async(_,state)=>events.push(state))
     if(overallStatus==='REQUIREMENTS_SATISFIED') await run
     else await assert.rejects(run,/paid_nonpassing_workflow_do_not_repay/)
     assert.deepEqual(events,['buy','lookup','listed_verified'])
   }
 })
-test('when Trial is already listed there is no purchase',async()=>{
+test('when every workflow is already listed there is no purchase',async()=>{
   await sequence(TARGETS,async()=>true,()=>assert.fail('unexpected payment'),()=>assert.fail('unexpected paid-listing check'))
+})
+test('mixed 62-workflow run verifies each new listing before the next authorization',async()=>{
+  const cap=budget(),seen=new Set();let awaiting=null,skips=0;
+  await sequence(TARGETS,async e=>{
+    assert.equal(awaiting,null)
+    return e===TARGETS[0]||e===TARGETS[35]
+  },async e=>{
+    assert.ok(!seen.has(e.id));seen.add(e.id);cap.reserve(e);awaiting=e.id;
+    return {overallStatus:'REQUIREMENTS_SATISFIED'}
+  },async e=>{assert.equal(awaiting,e.id);awaiting=null;return true},
+  async(_,state)=>{if(state==='already_listed_no_payment')skips++})
+  assert.equal(awaiting,null);assert.equal(seen.size,60);assert.equal(skips,2)
+  assert.equal(cap.authorized,CAP-BigInt(TARGETS[0].amount)-BigInt(TARGETS[35].amount))
+})
+test('a changed listing price on the second workflow stops before its signer or any later signer',async()=>{
+  let purchases=0
+  await assert.rejects(sequence(TARGETS,async e=>{
+    if(e===TARGETS[1])exactFromSurfaces(e,{resource:'https://www.mahastrategies.com'+e.path,accepts:[{amount:'999999'}]},[])
+    return false
+  },async()=>{purchases++;return {overallStatus:'REQUIREMENTS_SATISFIED'}},async()=>true),/existing_listing_terms_conflict/)
+  assert.equal(purchases,1)
 })
 test('a paid hold cannot be counted as a successful workflow or trigger another purchase',()=>{
   assert.doesNotThrow(()=>requirePassingDelivery({overallStatus:'REQUIREMENTS_SATISFIED'}))
