@@ -871,6 +871,259 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/physical-ai/perception-action-loops',
+    question: 'Why doesn’t accuracy on a dataset predict how a robot behaves?',
+    shortAnswer:
+      'A robot is a loop, not a pipeline. What it does changes what it sees next, so small mistakes can lead it into situations its training data never showed. Accuracy measured on a fixed dataset leaves that out.',
+    predictions: [
+      {
+        prompt: 'A model makes the right call on 99% of frames in a test set. Running live for 100 steps, where any one mistake can throw it off course, what is the chance of getting through with no mistakes?',
+        options: ['About 99%', 'About 63%', 'About 37%'],
+        answer: 2,
+        reveal: '0.99 multiplied by itself 100 times is about 0.37. Small error rates add up quickly when every step depends on the last.',
+      },
+      {
+        prompt: 'A robot learned by copying an expert. After a small slip, it is in a position the expert never was in. What tends to happen next?',
+        options: ['It recovers the way the expert would', 'It can make bigger mistakes, since it never saw this', 'Nothing changes'],
+        answer: 1,
+        reveal: 'The robot now meets situations its own actions created, which its training never covered. Ross, Gordon and Bagnell (2011) built their DAgger method around exactly this problem.',
+      },
+    ],
+    worked: {
+      title: 'Train where the robot actually goes',
+      steps: [
+        'Round 1: train the policy on the expert’s demonstrations.',
+        'Run that policy and record the situations it actually reaches, slips included.',
+        'Ask the expert what they would do in each of those situations, and add the answers to the training data.',
+        'Retrain and repeat, so the data keeps catching up with where the robot really goes.',
+      ],
+      result: 'This is the idea behind DAgger: judge and train the policy on the situations its own actions create, not only on the expert’s.',
+    },
+    established: [
+      'A policy trained on an expert’s demonstrations meets, when it runs, the situations its own actions produce, and DAgger trains for that (Ross, Gordon and Bagnell, 2011).',
+    ],
+    illustrative: ['The 99% accuracy and 100-step run are example figures, and real errors are not always independent.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A drone sampling a volcanic plume gets pushed by a gust, and its next view is one no training flight showed. That is when a closed-loop test matters more than a dataset score.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Testing an AI system that acts needs a loop too: a harness where its choices change what it sees next. This section includes a small runnable example of that kind of test.',
+        href: '/knowledge/physical-ai/evaluation-fixture-example',
+        linkLabel: 'See the evaluation example',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'See how robots learn from people showing them what to do, and where that goes wrong.',
+        href: '/knowledge/physical-ai/learning-from-demonstration',
+        linkLabel: 'Learning from demonstration',
+      },
+    ],
+    sources: [
+      {
+        id: 'ross-2011',
+        title: 'A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning',
+        publisher: 'S. Ross, G. Gordon and J. A. Bagnell (2011)',
+        url: 'https://arxiv.org/abs/1011.0686',
+        supports: 'The induced-distribution problem in imitation learning and the DAgger method.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/nanotechnology/surface-area-to-volume',
+    question: 'Why does the same material behave differently when it is small?',
+    shortAnswer:
+      'Cut something into smaller pieces and its total surface grows, while its volume stays the same. Surfaces are where dissolving, reacting and sticking happen, so a fine powder can act very differently from a solid lump of the same material.',
+    predictions: [
+      {
+        prompt: 'You cut a 1 cm cube into 1 mm cubes. By how much does the total surface area grow?',
+        options: ['It stays the same', '10 times', '1,000 times'],
+        answer: 1,
+        reveal: 'You get 1,000 small cubes, each with 0.06 cm² of surface, so 60 cm² in all against the original 6 cm². Ten times smaller pieces give ten times the surface.',
+      },
+      {
+        prompt: 'A powder has ten times more surface per gram than a coarser one of the same material. Is it ten times more reactive or harmful?',
+        options: ['Yes, exactly ten times', 'Not necessarily', 'No, size never matters'],
+        answer: 1,
+        reveal: 'Geometry gives you the area, not the chemistry. Surface coatings, clumping and what the material is made of decide how it behaves.',
+      },
+    ],
+    worked: {
+      title: 'Keep cutting one cubic centimetre',
+      steps: [
+        'As one 1 cm cube: 6 cm² of surface.',
+        'As 1 mm cubes: 60 cm².',
+        'As 1 micrometre cubes: 60,000 cm², which is 6 m².',
+        'As 100 nm cubes: 600,000 cm², which is 60 m², about the floor of a small flat.',
+      ],
+      result: 'The volume never changes, but the surface grows in step with how finely you cut. That is the arithmetic behind “small is different”.',
+    },
+    established: [
+      'The US National Nanotechnology Initiative states that matter at the nanoscale can behave differently from the same material in bulk.',
+      'The surface figures follow from geometry alone.',
+    ],
+    illustrative: ['The cubes are ideal shapes; real powders have rough, porous and clumped particles.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'The finest volcanic ash has the most surface per gram, which gives volcanic gases and acids the most room to cling to it. That is one reason fine ash gets close attention after an eruption.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Cooling the chips that run AI is a surface problem too. Finer channels give a liquid coolant more wall to pull heat from, which is the idea behind direct-to-silicon liquid cooling.',
+        href: '/knowledge/concepts/direct-to-silicon-liquid-cooling',
+        linkLabel: 'Direct-to-silicon liquid cooling',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Surface area is only useful if you can measure it. See what each measurement method actually sees.',
+        href: '/knowledge/nanotechnology/characterisation-what-each-method-sees',
+        linkLabel: 'What each method sees',
+      },
+    ],
+    sources: [
+      {
+        id: 'nni-about',
+        title: 'About Nanotechnology',
+        publisher: 'US National Nanotechnology Initiative',
+        url: 'https://www.nano.gov/about-nanotechnology',
+        supports: 'Matter at the nanoscale can behave differently from bulk material.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/time-series-models',
+    question: 'How do you model a series of readings taken over time?',
+    shortAnswer:
+      'Readings taken over time are not independent: today depends on yesterday, and many series have trends and weekly or yearly cycles. A time-series model separates those parts so a forecast can say where the series is heading and how sure it is.',
+    predictions: [
+      {
+        prompt: 'Website visits rise on weekdays and drop at weekends. Which simple forecast for next Monday usually does better?',
+        options: ['Yesterday’s value (a Sunday)', 'Last Monday’s value', 'The average of all days'],
+        answer: 1,
+        reveal: 'When a weekly cycle dominates, last Monday is the closest match. Yesterday was a Sunday, the low point of the cycle.',
+      },
+      {
+        prompt: 'In a series where each day keeps 80% of the previous day’s gap from the average, today is 10 above average. About how far above will it be in three days?',
+        options: ['Still 10', 'About 5', 'Back to 0'],
+        answer: 1,
+        reveal: '10 × 0.8 × 0.8 × 0.8 ≈ 5.1. The gap fades step by step rather than vanishing at once. This is an autoregressive model of order one.',
+      },
+    ],
+    worked: {
+      title: 'Forecast with simple exponential smoothing',
+      steps: [
+        'Start with a level of 100 and a smoothing weight of 0.3: new level = 0.3 × reading + 0.7 × old level.',
+        'Reading 110: 0.3 × 110 + 0.7 × 100 = 103.',
+        'Reading 104: 0.3 × 104 + 0.7 × 103 = 103.3.',
+        'Reading 120: 0.3 × 120 + 0.7 × 103.3 = 108.31.',
+      ],
+      result: 'The forecast for the next reading is about 108.3. The jump to 120 moved it, but only part of the way, because one reading might be noise.',
+    },
+    established: [
+      'Exponential smoothing and Box–Jenkins models are standard time-series methods, described in the NIST/SEMATECH e-Handbook, section 6.4.',
+    ],
+    illustrative: ['The visit counts, the 80% carry-over and the readings are example figures.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Daily gas or earthquake counts at a volcano have trends, noise and gaps. Smoothing them before reading a trend stops one busy day from looking like a turning point.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Demand for AI computing follows daily and weekly cycles. Forecasting it is how operators decide how much capacity to keep ready, and when to run large jobs.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Cycles are central to time series. See how period, frequency and phase describe them.',
+        href: '/knowledge/mathematics/periodic-functions-and-phase',
+        linkLabel: 'Periodic functions and phase',
+      },
+    ],
+    sources: [
+      {
+        id: 'nist-time-series',
+        title: 'Introduction to Time Series Analysis, section 6.4',
+        publisher: 'NIST/SEMATECH e-Handbook of Statistical Methods',
+        url: 'https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc4.htm',
+        supports: 'Exponential smoothing and Box–Jenkins time-series models.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/periodic-functions-and-phase',
+    question: 'What do period, frequency, amplitude and phase mean?',
+    shortAnswer:
+      'A repeating pattern has a period (how long one cycle takes), a frequency (how many cycles fit in a unit of time), an amplitude (how far it swings) and a phase (where in the cycle it is at a given moment).',
+    predictions: [
+      {
+        prompt: 'The main ocean tide repeats about every 12.42 hours. How many cycles is that per day?',
+        options: ['About 0.5', 'About 1.93', 'About 12.4'],
+        answer: 1,
+        reveal: 'Frequency is one over the period: 24 ÷ 12.42 ≈ 1.93 cycles a day. That is why high tide comes a little later each day.',
+      },
+      {
+        prompt: 'Two signals repeat every 12 hours, and one peaks 3 hours after the other. What is the phase difference?',
+        options: ['3°', '90°', '270°'],
+        answer: 1,
+        reveal: '3 hours is a quarter of a 12-hour cycle, and a full cycle is 360°, so the gap is 90°.',
+      },
+    ],
+    worked: {
+      title: 'Read a daily cycle from its formula',
+      steps: [
+        'Take y = 2 × sin(2π × t ÷ 24), with t in hours. The amplitude is 2 and the period is 24 hours.',
+        'At t = 6: sin(π ÷ 2) = 1, so y = 2, the peak.',
+        'At t = 18: sin(3π ÷ 2) = −1, so y = −2, the trough.',
+        'At t = 30: the cycle has repeated, so y = 2 again.',
+      ],
+      result: 'Once you know the period and phase, you know where the cycle will be at any hour, and anything left over is the part worth investigating.',
+    },
+    established: [
+      'Period, frequency, amplitude and phase are standard terms for describing cycles in time-series analysis (NIST/SEMATECH e-Handbook).',
+    ],
+    illustrative: ['The daily formula and the 3-hour offset are example figures. The 12.42-hour tide is the main lunar tide, rounded.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Instruments on a volcano warm in the sun and cool at night, so many readings carry a 24-hour cycle. Removing that cycle first keeps a daily swing from being mistaken for unrest.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Data centre demand and electricity prices both follow daily cycles. Knowing their phase lets an operator schedule heavy training jobs for the cheap, quiet hours.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'A phase wraps around like an angle. See how to keep angles in range without errors.',
+        href: '/knowledge/mathematics/angle-normalization',
+        linkLabel: 'Angle normalization',
+      },
+    ],
+    sources: [
+      {
+        id: 'nist-handbook',
+        title: 'NIST/SEMATECH e-Handbook of Statistical Methods',
+        publisher: 'National Institute of Standards and Technology',
+        url: 'https://www.itl.nist.gov/div898/handbook/',
+        supports: 'Standard terms and methods for cycles in time series.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

@@ -82,6 +82,22 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Angle Normalization: Wrapping Angles and Headings Correctly',
     description: 'Keep angles in one range without errors: why 350° to 10° is a 20° turn, why their average is 0° not 180°, and a wrap formula that handles negatives.',
   },
+  '/knowledge/physical-ai/perception-action-loops': {
+    title: 'Why Robot Accuracy Tests Mislead: The Perception–Action Loop',
+    description: 'Why 99% accuracy on a dataset can mean a 37% chance of a clean run, how a robot’s own actions change what it sees, and how DAgger trains for it.',
+  },
+  '/knowledge/nanotechnology/surface-area-to-volume': {
+    title: 'Surface Area to Volume Ratio: Why Small Behaves Differently',
+    description: 'Cut a cube smaller and its surface grows tenfold each step. See the arithmetic, what it does and does not predict, and why it matters for chip cooling.',
+  },
+  '/knowledge/mathematics/time-series-models': {
+    title: 'Time Series Models: Trends, Cycles and Simple Forecasts',
+    description: 'How to model readings taken over time: weekly cycles, how fast a deviation fades, and a worked exponential smoothing forecast, with NIST references.',
+  },
+  '/knowledge/mathematics/periodic-functions-and-phase': {
+    title: 'Period, Frequency, Amplitude and Phase, With Examples',
+    description: 'What period, frequency, amplitude and phase mean, with worked examples from tides and daily cycles, and why removing a cycle reveals real change.',
+  },
 }
 
 export function searchClickCopy(path: string) {

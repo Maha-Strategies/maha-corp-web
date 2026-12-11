@@ -63,4 +63,15 @@ test('worked figures in the lessons are right', () => {
   const path = [104, 103, 105, 104, 106, 104].map((x) => (cusum = Math.max(0, cusum + x - 102.5)))
   assert.deepEqual(path, [1.5, 2, 4.5, 6, 9.5, 11])
   assert.equal(((-450 % 360) + 360) % 360, 270)
+  // Batch four
+  assert.equal((0.99 ** 100).toFixed(2), '0.37')
+  assert.equal(1000 * 0.06, 60)
+  assert.equal(Math.round(6 / 1e-5 / 1e4), 60)
+  assert.equal((10 * 0.8 ** 3).toFixed(1), '5.1')
+  let level = 100
+  const levels = [110, 104, 120].map((y) => (level = 0.3 * y + 0.7 * level))
+  assert.deepEqual(levels.map((l) => l.toFixed(2)), ['103.00', '103.30', '108.31'])
+  assert.equal((24 / 12.42).toFixed(2), '1.93')
+  assert.equal((3 / 12) * 360, 90)
+  assert.equal(2 * Math.sin((2 * Math.PI * 6) / 24), 2)
 })
