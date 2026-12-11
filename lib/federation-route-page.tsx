@@ -22,8 +22,8 @@ export function federationMetadata(path: string): Metadata {
   }
 }
 
-export function renderFederationPage(path: string) {
+export function renderFederationPage(path: string, children?: React.ReactNode) {
   const page = getFederationPublishedPage(path)
   if (!page) notFound()
-  return <FederationReleasedPage page={page} />
+  return <FederationReleasedPage page={page}>{children}</FederationReleasedPage>
 }
