@@ -7,6 +7,8 @@ import { notFound } from 'next/navigation'
 
 import { EvidenceStatus } from '@/components/EvidenceStatus'
 import { UpliftSections } from '@/components/UpliftSections'
+import { KnowledgeLessonBlock, lessonJsonLd } from '@/components/knowledge/KnowledgeLessonBlock'
+import { knowledgeLesson } from '@/lib/knowledge-lessons'
 
 import { SITE_URL } from '@/lib/briefs-data'
 import {
@@ -39,6 +41,7 @@ export default async function MathematicalConceptPage({ params }: PageProps) {
   const path = mathematicsConceptPath(concept)
   const bridges = getConceptBridges(concept.id)
   const sources = concept.sourceIds.map((id) => MATHEMATICS_SOURCES.find((source) => source.id === id)).filter((source) => source !== undefined)
+  const lesson = knowledgeLesson(path)
   const related = concept.relatedSlugs.map(getMathematicalConcept).filter((item) => item !== undefined)
   const jsonLd = { '@context': 'https://schema.org', '@type': 'TechArticle', headline: concept.name, description: concept.description, datePublished: MATHEMATICS_KNOWLEDGE_RELEASE_DATE, dateModified: MATHEMATICS_KNOWLEDGE_RELEASE_DATE, mainEntityOfPage: `${SITE_URL}${path}`, isPartOf: `${SITE_URL}${MATHEMATICS_KNOWLEDGE_PATH}`, citation: sources.map((source) => source.url), about: [concept.category, ...bridges.map((bridge) => MATHEMATICS_DOMAIN_META[bridge.domain].label)] }
 
@@ -50,6 +53,7 @@ export default async function MathematicalConceptPage({ params }: PageProps) {
         <header className="mt-10 border-b border-zinc-800 pb-10"><div className="flex flex-wrap gap-3 font-mono text-[9px] uppercase tracking-widest"><span className="border border-emerald-700/50 px-2 py-1 text-emerald-300">{concept.proofStatus}</span><span className="px-2 py-1 text-zinc-500">{concept.category}</span></div><h1 className="mt-6 max-w-5xl text-4xl font-semibold tracking-tight text-white sm:text-6xl">{searchClickCopy(path)?.title ?? concept.name}</h1><p className="mt-6 max-w-3xl font-serif text-lg leading-8 text-zinc-300">{searchClickCopy(path)?.description ?? concept.description}</p></header>
         <EvidenceStatus route={path} />
         <SearchPilotSources path={path} />
+        {lesson ? <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(lessonJsonLd(lesson, SITE_URL, concept.name)).replace(/</g, '\\u003c') }} /><KnowledgeLessonBlock lesson={lesson} /></> : null}
 
         <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1fr)_330px]">
           <article>

@@ -1,0 +1,615 @@
+/**
+ * Lesson-shaped content for /knowledge pages.
+ *
+ * Each entry follows the way a Mayon Volcano lesson is built: ask the reader
+ * to predict before the reveal, work one example through, label what is
+ * established and what is illustrative, and keep a source register. A page
+ * written this way can later move into the app as a lesson with little change.
+ *
+ * Search copy for these paths lives in lib/search-click-pilot.ts.
+ */
+
+export type LessonSource = {
+  id: string
+  title: string
+  publisher: string
+  url: string
+  /** What this source supports on the page, in one sentence. */
+  supports: string
+}
+
+export type LessonPrediction = {
+  prompt: string
+  options: string[]
+  /** Index into options. */
+  answer: number
+  reveal: string
+}
+
+export type LessonConnection = {
+  kind: 'mountain' | 'ai-infrastructure' | 'next'
+  title: string
+  text: string
+  href?: string
+  linkLabel?: string
+}
+
+export type KnowledgeLesson = {
+  path: string
+  question: string
+  shortAnswer: string
+  predictions: LessonPrediction[]
+  worked: { title: string; steps: string[]; result: string }
+  established: string[]
+  illustrative: string[]
+  connections: LessonConnection[]
+  sources: LessonSource[]
+}
+
+const GUM: LessonSource = {
+  id: 'jcgm-100-2008',
+  title: 'JCGM 100:2008, Guide to the Expression of Uncertainty in Measurement (GUM)',
+  publisher: 'Joint Committee for Guides in Metrology (BIPM)',
+  url: 'https://www.bipm.org/en/doi/10.59161/jcgm100-2008e',
+  supports: 'The law of propagation of uncertainty for independent and correlated inputs.',
+}
+
+export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
+  {
+    path: '/knowledge/mathematics/error-function-and-related-integrals',
+    question: 'What is the error function?',
+    shortAnswer:
+      'The error function, erf(x), measures how much of a bell curve lies close to its centre. It is 2/√π times the integral of e^(−t²) from 0 to x, it runs from −1 to 1, and erf(x/√2) is the chance that a normally distributed value lands within x standard deviations of its mean.',
+    predictions: [
+      {
+        prompt: 'About what share of normally distributed measurements fall within one standard deviation of the mean? In error-function terms, that is erf(1/√2).',
+        options: ['About 50%', 'About 68%', 'About 95%'],
+        answer: 1,
+        reveal:
+          'erf(1/√2) ≈ 0.683. Two standard deviations give erf(√2) ≈ 0.954, and three give erf(3/√2) ≈ 0.997. The familiar 68–95–99.7 rule is the error function read at three points.',
+      },
+      {
+        prompt: 'A lava flow has stopped moving, and after one hour its cooled crust is 10 cm thick. In the simplest cooling model, how thick is the crust after four hours?',
+        options: ['40 cm', '20 cm', '12 cm'],
+        answer: 1,
+        reveal:
+          'About 20 cm. In the half-space cooling model the temperature at depth z after time t is T = T_surface + (T_lava − T_surface) · erf(z / 2√(κt)), where κ is how fast heat spreads through rock. Any chosen temperature moves down in step with √t, so four times the time gives twice the depth.',
+      },
+    ],
+    worked: {
+      title: 'Work out erf(1) by hand',
+      steps: [
+        'Expand e^(−t²) as a series and integrate term by term: erf(x) = (2/√π)(x − x³/3 + x⁵/10 − x⁷/42 + x⁹/216 − …).',
+        'At x = 1 the bracket is 1 − 0.33333 + 0.1 − 0.02381 + 0.00463 − 0.00076 + 0.00011 ≈ 0.74684.',
+        'Multiply by 2/√π ≈ 1.12838.',
+      ],
+      result: 'erf(1) ≈ 0.84270, which matches published tables to five places. Libraries use faster approximations, but they are checked against the same value.',
+    },
+    established: [
+      'The definition of erf and the identity erfc(x) = 1 − erf(x) (DLMF 7.2.1 and 7.2.2).',
+      'The normal distribution’s cumulative function is Φ(x) = ½(1 + erf(x/√2)).',
+      'The half-space cooling solution uses erf(z / 2√(κt)), so cooled depth grows with √t.',
+      'The GELU activation is defined as x · Φ(x), which is the error function at work inside neural networks.',
+    ],
+    illustrative: [
+      'The 10 cm crust after one hour is a round number chosen for the example, not a measurement.',
+      'Real lava crusts also release heat as crystals form, crack, and are carried by the flow, so they do not follow the simple model exactly.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'The same erf curve describes how a stopped lava flow cools from the top down, which is why its crust thickens quickly at first and then more and more slowly.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'GELU, an activation function used in transformer language models, multiplies each input by the normal distribution’s cumulative function, which is built from erf. Every forward pass through such a model evaluates it millions of times.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Once a value has a spread, the next question is how that spread carries into anything you calculate from it.',
+        href: '/knowledge/mathematics/uncertainty-propagation',
+        linkLabel: 'Uncertainty propagation',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-7',
+        title: 'DLMF Chapter 7: Error Functions, Dawson’s and Fresnel Integrals',
+        publisher: 'National Institute of Standards and Technology',
+        url: 'https://dlmf.nist.gov/7',
+        supports: 'The definition of erf and erfc and their identities.',
+      },
+      {
+        id: 'sandwell-cooling',
+        title: 'Cooling of the Oceanic Lithosphere and Ocean Floor Topography (lecture notes, after Turcotte and Schubert, Geodynamics)',
+        publisher: 'David T. Sandwell, Scripps Institution of Oceanography',
+        url: 'https://topex.ucsd.edu/pub/sandwell/geodynamics_notes/07_1_lithosphere_cooling.pdf',
+        supports: 'The half-space cooling solution with erf and the √(κt) growth of the cooled layer.',
+      },
+      {
+        id: 'gelu-2016',
+        title: 'Gaussian Error Linear Units (GELUs)',
+        publisher: 'Dan Hendrycks and Kevin Gimpel, arXiv:1606.08415',
+        url: 'https://arxiv.org/abs/1606.08415',
+        supports: 'The definition of GELU as x · Φ(x).',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/uncertainty-propagation',
+    question: 'How do measurement uncertainties combine?',
+    shortAnswer:
+      'When errors are independent, uncertainties add in quadrature: square each one, add them and take the square root. Two values that are each ±3 give a sum that is about ±4.2, not ±6. If the errors move together, they add directly. For products and quotients, the relative uncertainties combine the same way.',
+    predictions: [
+      {
+        prompt: 'You add two independent measurements, each uncertain by ±3. What is the uncertainty of the sum?',
+        options: ['±6', 'About ±4.2', '±3'],
+        answer: 1,
+        reveal: '√(3² + 3²) = √18 ≈ 4.2. Independent errors partly cancel, so the total grows more slowly than simple addition. Only fully correlated errors give ±6.',
+      },
+      {
+        prompt: 'A plate measures 10.0 ± 0.1 cm by 5.0 ± 0.1 cm, so its area is 50 cm². What is the uncertainty in the area?',
+        options: ['About ±0.2 cm²', 'About ±1.1 cm²', 'About ±1.5 cm²'],
+        answer: 1,
+        reveal: 'The sides are uncertain by 1% and 2%. For a product the relative uncertainties combine in quadrature: √(1² + 2²) ≈ 2.2%, and 2.2% of 50 cm² is about 1.1 cm². Adding 1% and 2% straight would give the ±1.5 answer, which assumes the two errors always push the same way.',
+      },
+    ],
+    worked: {
+      title: 'Estimate a volcano’s gas output, with its error bar',
+      steps: [
+        'Observatories estimate sulfur dioxide output as wind speed times the amount of gas measured across the plume.',
+        'Say the wind speed is 8 ± 1 m/s (12.5%) and the gas across the plume is known to 10%.',
+        'The relative uncertainties combine as √(12.5² + 10²) ≈ 16%.',
+      ],
+      result: 'An output of 1,000 tonnes a day should be reported as about 1,000 ± 160 tonnes a day. A change from 1,000 to 1,100 between two days is inside that band, so on its own it is not evidence that the volcano changed.',
+    },
+    established: [
+      'The law of propagation of uncertainty for independent inputs, and the extra covariance term when inputs are correlated (GUM, section 5).',
+      'For a proportion p measured on n independent questions, the sampling standard error is √(p(1 − p)/n).',
+    ],
+    illustrative: [
+      'The wind speed, gas amount and 1,000 tonnes a day are example figures, not readings from any volcano.',
+      'Real gas surveys have further error sources, such as the plume’s height and the light path, that the example leaves out.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Every reading a volcano observatory publishes, from gas output to ground swelling, comes with an error bar built this way. Reading the bar is how you tell a real change from noise.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'A model that scores 82% on 500 test questions has a sampling uncertainty of about √(0.82 × 0.18 / 500) ≈ 1.7 percentage points. A one-point lead over another model on the same test may be noise, which is why evaluations should report error bars.',
+      },
+      {
+        kind: 'next',
+        title: 'See the method at work',
+        text: 'Mayon Volcano labels each number as established or illustrative, the same way this page does.',
+        href: '/mayon/how-we-check',
+        linkLabel: 'How Mayon Volcano checks its facts',
+      },
+    ],
+    sources: [
+      GUM,
+      {
+        id: 'miller-2024',
+        title: 'Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations',
+        publisher: 'Evan Miller, arXiv:2411.00640',
+        url: 'https://arxiv.org/abs/2411.00640',
+        supports: 'Why model evaluation scores need standard errors, and how to compute them.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/modular-arithmetic',
+    question: 'What is modular arithmetic?',
+    shortAnswer:
+      'Modular arithmetic counts in a loop. Two numbers are equal modulo n when they differ by a whole multiple of n, so 100 ≡ 4 (mod 24). You can reduce sums and products at any step and get the same answer, which is what lets computers work with enormous numbers in a fixed range.',
+    predictions: [
+      {
+        prompt: 'It is 9 a.m. What time will it be 100 hours from now?',
+        options: ['1 p.m.', '7 a.m.', '9 p.m.'],
+        answer: 0,
+        reveal: '9 + 100 = 109, and 109 = 4 × 24 + 13. So it is hour 13 of a day four days later: 1 p.m.',
+      },
+      {
+        prompt: 'What is the last digit of 7¹⁰⁰?',
+        options: ['1', '3', '7'],
+        answer: 0,
+        reveal: 'The last digits of 7, 7², 7³ and 7⁴ are 7, 9, 3 and 1, and then the cycle repeats. 100 is a multiple of 4, so 7¹⁰⁰ ends in 1.',
+      },
+    ],
+    worked: {
+      title: 'Compute 7¹⁰⁰ mod 10 the way a computer does',
+      steps: [
+        'Square and reduce at each step: 7² = 49 ≡ 9, 7⁴ ≡ 9² = 81 ≡ 1 (mod 10).',
+        'Write 100 = 4 × 25, so 7¹⁰⁰ = (7⁴)²⁵ ≡ 1²⁵ = 1.',
+        'The full number 7¹⁰⁰ has 85 digits, but no step needed more than two.',
+      ],
+      result: 'Repeated squaring with reduction is how digital signatures handle numbers hundreds of digits long in milliseconds.',
+    },
+    established: [
+      'Congruence modulo n respects addition and multiplication, so you can reduce at any step.',
+      'The elliptic-curve and RSA signature schemes in the US federal Digital Signature Standard do their arithmetic modulo large numbers.',
+    ],
+    illustrative: ['The clock and last-digit puzzles are teaching examples.'],
+    connections: [
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'The signatures that prove who sent a software update, a web page or a payment request are modular arithmetic on very large numbers. When an AI agent pays for a service, a signature like this is what makes the request checkable.',
+      },
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'No volcano lesson fits this one honestly. It belongs on the path to AI infrastructure.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Angles wrap around too, which is the same idea with 360 in place of 24.',
+        href: '/knowledge/mathematics/angle-normalization',
+        linkLabel: 'Angle normalization',
+      },
+    ],
+    sources: [
+      {
+        id: 'fips-186-5',
+        title: 'FIPS 186-5: Digital Signature Standard (DSS)',
+        publisher: 'National Institute of Standards and Technology',
+        url: 'https://csrc.nist.gov/pubs/fips/186-5/final',
+        supports: 'The approved signature schemes and their modular arithmetic.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/physical-ai/what-physical-ai-means',
+    question: 'What is physical AI?',
+    shortAnswer:
+      'Physical AI is the use of learned models to sense and act in the physical world, with real sensors, real time limits and real consequences. It is a way of looking at robotics, not a replacement for it, and everything control engineering knows about feedback and delay still applies.',
+    predictions: [
+      {
+        prompt: 'A robot arm’s camera takes 30 pictures a second, and its learned model needs 50 milliseconds to decide what to do. When the arm starts to move, how out of date can its view of the scene be?',
+        options: ['About 17 ms', 'About 50 ms', 'Up to about 83 ms'],
+        answer: 2,
+        reveal: 'Something can change just after a picture is taken, and the next picture comes 33 ms later. Add the 50 ms the model takes and the arm can be acting on a scene up to about 83 ms old, before any motor delay.',
+      },
+    ],
+    worked: {
+      title: 'What 83 milliseconds means on a moving belt',
+      steps: [
+        'A part on a conveyor moves at 1 metre per second.',
+        'In 83 ms it travels 0.083 m.',
+        'So the arm aims at a spot the part left about 8 cm earlier, unless the controller predicts where it will be.',
+      ],
+      result: 'That is why a learned policy still needs a control engineer’s questions: what is the loop delay, what happens if a reading drops out, and how does it behave at the edge of its range.',
+    },
+    established: [
+      'This page defines terms. It makes no claim that any product or architecture works.',
+      'Long-range drones have measured gas from volcanoes whose summits are too dangerous to climb, such as Manam in Papua New Guinea (Liu and others, 2020).',
+    ],
+    illustrative: ['The camera rate, model time and belt speed are example figures.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A drone flying into a volcanic plume runs the same loop of sensing, deciding and acting, with a hard limit on how late it can react.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'A machine that acts in the world needs a record of what it saw and why it acted. Keeping that record checkable is what the Maha Provenance Standard is for.',
+        href: '/mps',
+        linkLabel: 'The Maha Provenance Standard',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Follow the loop itself: what the machine senses, what it does, and how the two feed each other.',
+        href: '/knowledge/physical-ai/perception-action-loops',
+        linkLabel: 'Perception–action loops',
+      },
+    ],
+    sources: [
+      {
+        id: 'liu-2020-manam',
+        title: 'Aerial strategies advance volcanic gas measurements at inaccessible, strongly degassing volcanoes',
+        publisher: 'E. J. Liu and others, Science Advances (2020)',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7608812',
+        supports: 'Long-range drone gas measurements at Manam volcano.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/gamma-function',
+    question: 'What is the gamma function, and why is Γ(1/2) equal to √π?',
+    shortAnswer:
+      'The gamma function extends the factorial from whole numbers to almost every number. For a positive whole number n, Γ(n) = (n − 1)!, and the rule Γ(z + 1) = z Γ(z) carries it between the whole numbers. It is defined everywhere except zero and the negative whole numbers, where it has poles.',
+    predictions: [
+      {
+        prompt: 'Using Γ(n) = (n − 1)!, what is Γ(5)?',
+        options: ['5', '24', '120'],
+        answer: 1,
+        reveal: 'Γ(5) = 4! = 24. The shift by one trips people up: Γ(5) is 4 factorial, not 5 factorial.',
+      },
+      {
+        prompt: 'Factorials of whole numbers are whole numbers. What do you expect Γ(1/2) to be?',
+        options: ['Exactly 0.5', 'About 1.77, which is √π', 'Undefined'],
+        answer: 1,
+        reveal: 'Γ(1/2) = √π ≈ 1.7725. Substituting t = u² turns its integral into the bell-curve integral, whose value is √π. That is why π turns up in so many gamma values.',
+      },
+    ],
+    worked: {
+      title: 'Climb from Γ(1/2) to Γ(4.5) with one rule',
+      steps: [
+        'Start from Γ(0.5) = √π ≈ 1.77245.',
+        'Γ(1.5) = 0.5 × Γ(0.5) ≈ 0.88623.',
+        'Γ(2.5) = 1.5 × 0.88623 ≈ 1.32934.',
+        'Γ(3.5) = 2.5 × 1.32934 ≈ 3.32335.',
+        'Γ(4.5) = 3.5 × 3.32335 ≈ 11.63173.',
+      ],
+      result: 'Γ(4.5) ≈ 11.632, which sits between Γ(4) = 6 and Γ(5) = 24, as a smooth curve through the factorials should.',
+    },
+    established: [
+      'The recurrence Γ(z + 1) = z Γ(z) and the value Γ(1/2) = √π are standard results in NIST’s Digital Library of Mathematical Functions, chapter 5.',
+      'The volume of a ball in n dimensions is π^(n/2) rⁿ / Γ(n/2 + 1) (DLMF 5.19.4).',
+    ],
+    illustrative: ['The worked values are rounded to five decimal places.', 'The ball volumes in the AI example are worked from the formula, not taken from a measured system.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Chances of eruptions are often worked with counting models whose formulas divide by a factorial. The next lesson shows how the incomplete gamma function turns those counts into a probability.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI search often compares points in spaces with hundreds of dimensions. The gamma function shows how odd those spaces are: a ball of radius 1 has a volume of about 2.55 in 10 dimensions but only about 0.026 in 20, so almost all the room sits near the edges.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Cut the gamma integral in two and you get the incomplete gamma functions, which answer questions about waiting times.',
+        href: '/knowledge/mathematics/incomplete-gamma-functions',
+        linkLabel: 'Incomplete gamma functions',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-5',
+        title: 'DLMF Chapter 5, Gamma Function',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/5',
+        supports: 'The definition, the recurrence and the value at one half.',
+      },
+      {
+        id: 'dlmf-5-19',
+        title: 'DLMF 5.19, Mathematical Applications',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/5.19',
+        supports: 'The volume of an n-dimensional ball, equation 5.19.4.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/incomplete-gamma-functions',
+    question: 'What do the incomplete gamma functions measure?',
+    shortAnswer:
+      'The gamma function is an integral from zero to infinity. Stop it at x and you get the lower incomplete gamma function γ(a, x); the rest is the upper one, Γ(a, x). Divided by Γ(a), they become P(a, x) and Q(a, x), which add to 1 and work as probabilities for waiting times and event counts.',
+    predictions: [
+      {
+        prompt: 'With a = 1 the formula simplifies to P(1, x) = 1 − e^(−x). What is P(1, 1)?',
+        options: ['0.5', 'About 0.632', '1'],
+        answer: 1,
+        reveal: 'P(1, 1) = 1 − e^(−1) ≈ 0.632. If events arrive at one per hour on average, there is about a 63% chance the first one comes within the hour.',
+      },
+      {
+        prompt: 'Suppose a volcano averages 2 eruptions a decade, at random times. What is the chance of at most one eruption in the next decade?',
+        options: ['About 14%', 'About 41%', 'About 68%'],
+        answer: 1,
+        reveal: 'The chance is Q(2, 2) = e^(−2) × (1 + 2) ≈ 0.406, so about 41%. The chance of none at all is e^(−2), about 14%. These are example rates, not a forecast for any volcano.',
+      },
+    ],
+    worked: {
+      title: 'How likely is it that two events have happened by time 3?',
+      steps: [
+        'For a whole number a, P(a, x) = 1 − e^(−x) × (1 + x + x²/2! + … up to x^(a−1)/(a−1)!).',
+        'With a = 2 and x = 3: P(2, 3) = 1 − e^(−3) × (1 + 3) = 1 − 4e^(−3).',
+        'e^(−3) ≈ 0.04979, so 4e^(−3) ≈ 0.19915.',
+      ],
+      result: 'P(2, 3) ≈ 0.801. With events at one per unit of time, there is about an 80% chance the second has arrived by time 3.',
+    },
+    established: [
+      'The definitions of γ(a, x), Γ(a, x), P(a, x) and Q(a, x), and their finite sums for whole-number a, are in NIST’s Digital Library of Mathematical Functions, chapter 8.',
+    ],
+    illustrative: [
+      'The eruption rate is an example figure, and treating eruptions as random arrivals is a simplifying model.',
+      'The failure rate in the AI example is an example figure.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Hazard studies often start from how many eruptions a volcano has had in a known span of years. The incomplete gamma function turns that average into the chance of zero, one or several events in the years ahead, as long as you remember the model behind it.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'If a compute cluster averages 3 hardware failures a week, a week with 6 or more happens about 8% of the time by chance alone. Knowing that keeps an alert from firing on ordinary bad luck.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Set a = 1/2 and the incomplete gamma function becomes the error function, which describes bell curves and cooling lava.',
+        href: '/knowledge/mathematics/error-function-and-related-integrals',
+        linkLabel: 'The error function',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-8',
+        title: 'DLMF Chapter 8, Incomplete Gamma and Related Functions',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/8',
+        supports: 'The definitions, the normalized forms P and Q, and the finite sums for whole-number a.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/nanotechnology/what-nanoscale-means',
+    question: 'What does nanoscale actually mean?',
+    shortAnswer:
+      'Nanoscale usually means about 1 to 100 nanometres. That range is a convention that programmes and regulators agreed on, not a line in nature where materials suddenly change.',
+    predictions: [
+      {
+        prompt: 'A sheet of printer paper is about 0.1 mm thick. How many nanometres is that?',
+        options: ['About 100', 'About 100,000', 'About 100 million'],
+        answer: 1,
+        reveal: 'A millimetre is a million nanometres, so 0.1 mm is about 100,000 nm. The whole nanoscale would fit across a sheet of paper a thousand times over.',
+      },
+      {
+        prompt: 'A supplier says its pigment is “nano-free” because the median particle size is 180 nm. Could it still contain nanoscale particles?',
+        options: ['No, 180 nm is above the range', 'Yes, quite possibly', 'Only if it is ground down later'],
+        answer: 1,
+        reveal: 'A median only says half the particles are smaller than 180 nm. Some of that half can be under 100 nm. The useful question is what fraction is below 100 nm, and how it was measured.',
+      },
+    ],
+    worked: {
+      title: 'Why smaller particles have so much more surface',
+      steps: [
+        'For a sphere, surface area per gram is 6 ÷ (density × diameter).',
+        'Take a density of 4 g/cm³, which is 4,000,000 g per cubic metre.',
+        'At 100 nm (0.0000001 m): 6 ÷ (4,000,000 × 0.0000001) = 15 m² per gram.',
+        'At 10 nm: 6 ÷ (4,000,000 × 0.00000001) = 150 m² per gram.',
+      ],
+      result: 'Ten times smaller means ten times more surface per gram. That is the honest core of “nano is different”: more surface for reactions, not new physics switching on at 100 nm.',
+    },
+    established: [
+      'The US National Nanotechnology Initiative describes nanotechnology as working with matter at roughly 1 to 100 nm.',
+      'The USGS describes volcanic ash as fragments from 2 mm down to less than 0.004 mm across.',
+      'Chip process names such as “7 nm” do not match the size of the transistor’s main features, which are considerably larger (IEEE Spectrum, 2020).',
+    ],
+    illustrative: ['The pigment supplier and the particle density are examples.', 'The surface areas assume perfect spheres, not a real powder.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Volcanic ash runs from 2 mm down to particles finer than 4,000 nm. The same questions apply as for any powder: which size, measured how, and what share of the particles is the fine end.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'The chips that run AI are sold by node names like “3 nm”, but those names are labels, not measurements of any one feature. Reading a chip claim well starts with asking which dimension is meant.',
+        href: '/knowledge/maps/semiconductor-manufacturing-process-map',
+        linkLabel: 'Map of how chips are made',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'See why the same material behaves differently when it is small, starting from the surface arithmetic above.',
+        href: '/knowledge/nanotechnology/surface-area-to-volume',
+        linkLabel: 'Surface area and size',
+      },
+    ],
+    sources: [
+      {
+        id: 'nni-about',
+        title: 'About Nanotechnology',
+        publisher: 'US National Nanotechnology Initiative',
+        url: 'https://www.nano.gov/about-nanotechnology',
+        supports: 'The working range of about 1 to 100 nm.',
+      },
+      {
+        id: 'usgs-ash',
+        title: 'Volcanic Ash',
+        publisher: 'US Geological Survey Volcano Hazards Program',
+        url: 'https://volcanoes.usgs.gov/volcanic_ash/ash.html',
+        supports: 'The size range of volcanic ash.',
+      },
+      {
+        id: 'spectrum-node',
+        title: 'A Better Way to Measure Progress in Semiconductors',
+        publisher: 'Samuel K. Moore, IEEE Spectrum (July 2020)',
+        url: 'https://spectrum.ieee.org/a-better-way-to-measure-progress-in-semiconductors',
+        supports: 'Process node names no longer describe a feature size.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/computational-architecture/requirements-and-decisions',
+    question: 'What is the difference between a requirement, an assumption and a decision?',
+    shortAnswer:
+      'A requirement records what someone wants. An assumption lets a study go ahead before everything is known. A decision records what an authorized person accepted. Keeping them as separate records stops an old result from quietly passing a new target.',
+    predictions: [
+      {
+        prompt: 'An owner asks for 300 lux at desks. A daylight study assumes the office is used 9 to 5. A reviewer accepts 280 lux in one corner. Which of these is the decision?',
+        options: ['The 300 lux target', 'The 9-to-5 schedule', 'Accepting 280 lux in the corner'],
+        answer: 2,
+        reveal: 'The target is a requirement, the schedule is an assumption, and only the reviewer’s acceptance is a decision. Each needs its own owner and date.',
+      },
+      {
+        prompt: 'The study passed at 320 lux against the 300 lux target. Then the target rises to 350 lux. What is the old result now?',
+        options: ['Still a pass', 'A fail', 'A pass against the old target, and untested against the new one'],
+        answer: 2,
+        reveal: 'The result tested revision 1 of the requirement. Against revision 2 it is untested, and calling it either a pass or a fail would rewrite what was actually checked.',
+      },
+    ],
+    worked: {
+      title: 'The three records for the daylight example',
+      steps: [
+        'Requirement REQ-07, revision 1: 300 lux at desk height, set by the owner.',
+        'Assumption ASM-03: the office is used from 9 to 5, set by the study team.',
+        'Result RES-12: 320 lux median, tested against REQ-07 revision 1 using ASM-03.',
+        'REQ-07 moves to revision 2 at 350 lux, so RES-12 shows as untested for revision 2.',
+      ],
+      result: 'Anyone reading the file later can see what was wanted, what was assumed, what was tested and what is still open.',
+    },
+    established: [
+      'Requirements engineering is a recognized life-cycle process with its own international standard, ISO/IEC/IEEE 29148:2018.',
+    ],
+    illustrative: [
+      'The record layout and identifiers are a Maha workflow proposal, not a professional approval process.',
+      'The lux figures are examples, not a daylight study.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'At Mayon, earthquake counts and gas readings are observations, and the alert level is a decision issued by the Philippine volcano agency, PHIVOLCS. Mayon Volcano keeps the same line between what was measured and what someone decided.',
+        href: '/mayon/how-we-check',
+        linkLabel: 'How Mayon Volcano checks its facts',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'An AI agent’s test result should be tied to the exact model and prompt version it tested, just as a lux result is tied to a requirement revision. The Maha Provenance Standard tags each claim with where it came from.',
+        href: '/mps',
+        linkLabel: 'The Maha Provenance Standard',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'A model check can show a condition holds in the model. Whether that meets a legal code is a separate question.',
+        href: '/knowledge/computational-architecture/model-checking-and-compliance',
+        linkLabel: 'Model checking is not code compliance',
+      },
+    ],
+    sources: [
+      {
+        id: 'iso-29148',
+        title: 'ISO/IEC/IEEE 29148:2018, Systems and software engineering: Requirements engineering',
+        publisher: 'International Organization for Standardization',
+        url: 'https://www.iso.org/standard/72089.html',
+        supports: 'Requirements engineering as a defined life-cycle process.',
+      },
+    ],
+  },
+]
+
+export function knowledgeLesson(path: string) {
+  return KNOWLEDGE_LESSONS.find((lesson) => lesson.path === path)
+}

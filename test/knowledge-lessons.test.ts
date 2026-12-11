@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { KNOWLEDGE_LESSONS, knowledgeLesson } from '../lib/knowledge-lessons.ts'
+import { SEARCH_CLICK_PILOT, searchClickCopy } from '../lib/search-click-pilot.ts'
+
+test('every lesson has the full Mayon lesson shape', () => {
+  for (const lesson of KNOWLEDGE_LESSONS) {
+    assert.ok(lesson.predictions.length >= 1, lesson.path)
+    for (const p of lesson.predictions) {
+      assert.ok(p.options.length >= 2 && p.answer >= 0 && p.answer < p.options.length, p.prompt)
+      assert.equal(new Set(p.options).size, p.options.length)
+    }
+    assert.ok(lesson.worked.steps.length >= 2)
+    assert.ok(lesson.established.length >= 1 && lesson.illustrative.length >= 1)
+    assert.ok(lesson.sources.length >= 1)
+    for (const s of lesson.sources) assert.match(s.url, /^https:\/\//)
+    assert.ok(lesson.connections.some((c) => c.kind === 'ai-infrastructure'), `${lesson.path} needs a path to AI infrastructure`)
+  }
+})
+
+test('each lesson page has search copy and resolves by exact path only', () => {
+  for (const lesson of KNOWLEDGE_LESSONS) {
+    const copy = searchClickCopy(lesson.path)
+    assert.ok(copy, lesson.path)
+    // Copy written for stage two keeps to 60 and 160 characters; October pilot copy is left as it was measured.
+    if (Object.keys(SEARCH_CLICK_PILOT).indexOf(lesson.path) >= 10) assert.ok(copy.title.length <= 60 && copy.description.length <= 160, lesson.path)
+    assert.equal(knowledgeLesson(`${lesson.path}/`), undefined)
+  }
+})
+
+test('worked figures in the lessons are right', () => {
+  let sum = 0
+  const fact = (n: number): number => (n <= 1 ? 1 : n * fact(n - 1))
+  for (let n = 0; n < 7; n++) sum += ((-1) ** n) / (fact(n) * (2 * n + 1))
+  assert.equal((sum * 2 / Math.sqrt(Math.PI)).toFixed(4), '0.8427')
+  assert.equal(Math.sqrt(18).toFixed(1), '4.2')
+  assert.equal((Math.hypot(1, 2) / 100 * 50).toFixed(1), '1.1')
+  assert.equal(Math.round(Math.hypot(12.5, 10)), 16)
+  assert.equal((Math.sqrt(0.82 * 0.18 / 500) * 100).toFixed(1), '1.7')
+  assert.equal((9 + 100) % 24, 13)
+  assert.equal(7n ** 100n % 10n, 1n)
+  assert.equal((7n ** 100n).toString().length, 85)
+  // Batch two
+  assert.equal((Math.sqrt(Math.PI) * 0.5 * 1.5 * 2.5 * 3.5).toFixed(3), '11.632')
+  assert.equal((Math.PI ** 5 / 120).toFixed(2), '2.55')
+  assert.equal((Math.PI ** 10 / fact(10)).toFixed(3), '0.026')
+  assert.equal((1 - Math.exp(-1)).toFixed(3), '0.632')
+  assert.equal(Math.round(3 * Math.exp(-2) * 100), 41)
+  assert.equal(Math.round(Math.exp(-2) * 100), 14)
+  assert.equal((1 - 4 * Math.exp(-3)).toFixed(3), '0.801')
+  const poissonCdf5 = [0, 1, 2, 3, 4, 5].reduce((acc, k) => acc + Math.exp(-3) * 3 ** k / fact(k), 0)
+  assert.equal(Math.round((1 - poissonCdf5) * 100), 8)
+  assert.equal(Math.round(6 / (4e6 * 1e-7)), 15)
+  assert.equal(Math.round(6 / (4e6 * 1e-8)), 150)
+})

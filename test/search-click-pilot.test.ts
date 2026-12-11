@@ -3,11 +3,16 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { SEARCH_CLICK_PILOT, searchClickCopy, searchClickMetadata } from '../lib/search-click-pilot.ts'
 import { unreadItems } from '../lib/reader-section-deduplication.ts'
+import { KNOWLEDGE_LESSONS } from '../lib/knowledge-lessons.ts'
 
-test('pilot is ten exact paths with distinct titles and no URL aliases', () => {
+// Ten paths from the October pilot stay; every later entry belongs to a stage-two lesson page.
+const OCTOBER_PILOT_COUNT = 10
+test('pilot keeps the October paths, adds only lesson pages, with distinct titles and no URL aliases', () => {
   const entries = Object.entries(SEARCH_CLICK_PILOT)
-  assert.equal(entries.length, 10)
-  assert.equal(new Set(entries.map(([, copy]) => copy.title)).size, 10)
+  const lessonPaths = new Set(KNOWLEDGE_LESSONS.map((lesson) => lesson.path))
+  const extra = entries.slice(OCTOBER_PILOT_COUNT)
+  for (const [path] of extra) assert.ok(lessonPaths.has(path), `${path} has search copy but no lesson`)
+  assert.equal(new Set(entries.map(([, copy]) => copy.title)).size, entries.length)
   for (const [path, copy] of entries) {
     assert.ok(path.startsWith('/knowledge/') || path.startsWith('/guides/'))
     assert.ok(copy.description.length > 60)

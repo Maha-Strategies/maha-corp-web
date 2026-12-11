@@ -42,6 +42,30 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Textual Authority: Who Treats a Text as Authoritative—and Why?',
     description: 'Distinguish a text’s authority within a community from historical accuracy or theological truth, with questions for examining context and interpretation.',
   },
+  '/knowledge/mathematics/error-function-and-related-integrals': {
+    title: 'Error Function (erf): Meaning, Values and Real Uses',
+    description: 'What erf(x) means, why one standard deviation holds 68% of a bell curve, and where erf works: a cooling lava crust and the GELU activation in AI models.',
+  },
+  '/knowledge/mathematics/uncertainty-propagation': {
+    title: 'Uncertainty Propagation: How Errors Combine, With Examples',
+    description: 'Why two ±3 measurements add to about ±4.2, not ±6, when their errors are independent, with the GUM rules for sums, products and correlated inputs.',
+  },
+  '/knowledge/mathematics/modular-arithmetic': {
+    title: 'Modular Arithmetic: Clock Maths, Rules and Real Uses',
+    description: 'How mod n works, why 100 hours after 9 a.m. is 1 p.m., and how the same arithmetic runs calendars, hash tables and the digital signatures behind payments.',
+  },
+  '/knowledge/physical-ai/what-physical-ai-means': {
+    title: 'What Is Physical AI? Robots, Control and the Sense–Act Loop',
+    description: 'Physical AI means learned models that sense and act in the real world. See how it relates to robotics and control, why delay matters, and what to check.',
+  },
+  '/knowledge/nanotechnology/what-nanoscale-means': {
+    title: 'What Does Nanoscale Mean? The 1–100 nm Range Explained',
+    description: 'Nanoscale means about 1 to 100 nanometres, a range agreed by programmes and regulators, not a switch in nature. See the sizes, the maths and what to ask.',
+  },
+  '/knowledge/computational-architecture/requirements-and-decisions': {
+    title: 'Requirements vs Assumptions vs Decisions, With Examples',
+    description: 'A requirement says what is wanted, an assumption lets a study run, and a decision records who accepted what. Worked examples and a record you can reuse.',
+  },
 }
 
 export function searchClickCopy(path: string) {

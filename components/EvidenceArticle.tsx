@@ -43,9 +43,11 @@ type Props = {
   titleOf: (slug: string) => string
   /** Shown under the heading: what this section is and is not. */
   sectionBoundary: string
+  /** Optional lesson block rendered after the answer. */
+  lesson?: React.ReactNode
 }
 
-export function EvidenceArticle({ article, sources, sectionPath, sectionLabel, titleOf, sectionBoundary }: Props) {
+export function EvidenceArticle({ article, sources, sectionPath, sectionLabel, titleOf, sectionBoundary, lesson }: Props) {
   const used = article.sources.map((id) => sources[id]).filter(Boolean)
   return (
     <main className="evidence-page">
@@ -63,6 +65,8 @@ export function EvidenceArticle({ article, sources, sectionPath, sectionLabel, t
           <h1 className="mt-4 text-3xl font-light leading-tight tracking-tight text-[var(--text-primary)] sm:text-4xl">{article.title}</h1>
           <p className="mt-6 text-xl leading-relaxed text-[var(--text-primary)]">{article.answer}</p>
         </header>
+
+        {lesson}
 
         <section className="mt-12" aria-labelledby="how-it-works">
           <h2 id="how-it-works" className="evidence-section-title text-xl">How it works</h2>
