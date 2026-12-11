@@ -146,6 +146,18 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Electron-Beam Mask Writer: How Photomasks Are Written',
     description: 'How electron beams write the master pattern for chips, why a scanner’s 4× shrink matters, and how one mask error is copied across thousands of fields.',
   },
+  '/knowledge/equipment/reticle-and-photomask-inspection-system': {
+    title: 'Reticle Inspection: Die-to-Die vs Die-to-Database',
+    description: 'How photomask inspection finds defects by comparison, why a flaw shared by every copy passes die-to-die, and what die-to-database checks catch.',
+  },
+  '/knowledge/suppliers/amkor-technology': {
+    title: 'Amkor Technology: Chip Packaging and Test, Explained',
+    description: 'What Amkor does for chipmakers, why an 8-die package with 95% dies is only 66% good, and why AI packages are tested between assembly steps.',
+  },
+  '/knowledge/processes/advanced-packaging-and-heterogeneous-integration': {
+    title: 'Advanced Packaging: Why HBM Sits Beside AI Chips',
+    description: 'How 1,024 data lines give one HBM3 stack 819 GB/s, why that needs a silicon interposer, and how 2.5D packages like CoWoS hold AI processors.',
+  },
 }
 
 export function searchClickCopy(path: string) {

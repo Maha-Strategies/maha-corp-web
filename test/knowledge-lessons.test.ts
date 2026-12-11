@@ -133,4 +133,12 @@ test('worked figures in the lessons are right', () => {
   assert.equal(26 * 33, 858)
   assert.equal(Math.floor((Math.PI * 150 ** 2) / 858), 82)
   assert.equal(40 * 4, 160)
+  // batch 8
+  assert.equal((0.95 ** 8).toFixed(3), '0.663')
+  assert.equal((0.995 ** 8).toFixed(3), '0.961')
+  assert.equal(Math.round((819.2 * 8) / 6.4), 1024)
+  assert.equal(Math.round(819.2 * 8), 6554)
+  assert.equal((64 * 6.4) / 8, 51.2)
+  assert.equal(((819.2 * 6) / 1000).toFixed(1), '4.9')
+  assert.equal(1024 / 64, 16)
 })

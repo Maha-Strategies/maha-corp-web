@@ -2062,6 +2062,220 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/equipment/reticle-and-photomask-inspection-system',
+    question: 'What can a mask inspection miss, even when it works perfectly?',
+    shortAnswer:
+      'A reticle inspector finds defects by comparing. It compares one copy of the chip on the mask with another copy, or compares the mask with the design data. Either way it can only find differences from what it compares with. A flaw shared by every copy, or an error already in the design, looks normal.',
+    predictions: [
+      {
+        prompt: 'A mask carries four copies of the same chip. A flaw sits in the same spot in all four. Would comparing the copies with each other find it?',
+        options: ['Yes', 'No', 'Only on a larger mask'],
+        answer: 1,
+        reveal: 'Comparing copies finds what is unique to one copy. A flaw that every copy shares compares equal, so it passes. That is why a common flaw needs a different check.',
+      },
+      {
+        prompt: 'A large chip fills the whole mask with a single copy. How can that mask be inspected?',
+        options: ['Compare it with its neighbour', 'Compare it with the design data', 'It cannot be inspected'],
+        answer: 1,
+        reveal: 'With only one copy there is no neighbour, so the mask is compared with an image rendered from the design database. KLA’s patent names this die-to-database inspection.',
+      },
+    ],
+    worked: {
+      title: 'Find the odd copy out',
+      steps: [
+        'Three copies, A, B and C, are compared in pairs.',
+        'A against B: no difference. B against C: a difference. A against C: a difference.',
+        'Only C disagrees with both others, so the flaw is on C.',
+        'With two copies you would know they differ but not which one is wrong. And if the design file itself were wrong, all three would agree and every comparison would pass.',
+      ],
+      result: 'Comparison finds the copy that differs from the rest. It cannot find a flaw that the rest share, which is why die-to-database checks exist and why design errors need their own review.',
+    },
+    established: [
+      'KLA’s patent describes die-to-die comparison between exposure fields as working well for multi-die reticles, and says it identifies defects unique to each die.',
+      'The same patent describes die-to-database inspection against a rendered database, and says current reticle inspection cannot detect an error in the design database itself.',
+    ],
+    illustrative: ['The three-copy comparison is simple logic to show the idea; real tools compare image data with thresholds, not yes-or-no answers.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Ground-movement surveys on a volcano compare each station with a reference station. If the reference sits on the same rising ground, the shared rise cancels out and goes unseen, much like a flaw present in every copy.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Very large chips, including many AI processors, can fill a mask with a single copy. That leaves no neighbour to compare with, so the check has to run against the design data.',
+        href: '/knowledge/maps/semiconductor-manufacturing-process-map',
+        linkLabel: 'Semiconductor process map',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Once wafers are printed, a faster optical inspector looks for defects across every wafer.',
+        href: '/knowledge/equipment/optical-patterned-wafer-inspection-system',
+        linkLabel: 'Optical wafer inspection',
+      },
+    ],
+    sources: [
+      {
+        id: 'kla-us7769225',
+        title: 'US7769225B2: Methods and systems for detecting defects in a reticle design pattern',
+        publisher: 'KLA-Tencor Technologies, US patent (2010)',
+        url: 'https://patents.google.com/patent/US7769225',
+        supports: 'Die-to-die comparison and its scope, die-to-database inspection, and the limit on finding errors in the design database.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/suppliers/amkor-technology',
+    question: 'Why are AI chip packages tested between assembly steps, not only at the end?',
+    shortAnswer:
+      'Amkor assembles and tests chips for other companies. A modern package can hold many dies, and the package works only if every one of them is good. Chances multiply, so a few weak dies sink many packages. Testing dies first, and testing again between steps, stops a bad die before more value is built on top of it.',
+    predictions: [
+      {
+        prompt: 'A package stacks 8 dies, and each untested die is 95% likely to be good. What share of packages have all 8 good?',
+        options: ['About 95%', 'About 66%', 'About 8%'],
+        answer: 1,
+        reveal: '0.95 multiplied by itself 8 times is about 0.66. One package in three would carry at least one bad die, even though each die on its own looks quite reliable.',
+      },
+      {
+        prompt: 'For 2.5D and 3D packages in AI, networking and computing, where does Amkor say it tests?',
+        options: ['Only after the package is finished', 'At wafer probe, between key assembly steps and at final test', 'Only at wafer probe'],
+        answer: 1,
+        reveal: 'Amkor’s test page lists distributed test for 2.5D and 3D: wafer probe, in-situ test between key assembly steps, and final test.',
+      },
+    ],
+    worked: {
+      title: 'What testing first buys',
+      steps: [
+        'Untested dies at 95% each: 0.95⁸ ≈ 0.663, so about 66% of 8-die packages are fully good.',
+        'Test each die at wafer probe and use only the good ones. Now a package fails only if a joining step fails.',
+        'If each of the 8 joining steps succeeds 99.5% of the time, 0.995⁸ ≈ 0.961, so about 96% of packages are good.',
+        'The same 8 dies, sorted before assembly, lift good packages from about two in three to about 24 in 25.',
+      ],
+      result: 'In a multi-die package, chances multiply. Testing each die before it is committed is cheaper than throwing away a finished package.',
+    },
+    established: [
+      'Amkor lists distributed test for 2.5D and 3D packages in AI, networking and computing: wafer probe, in-situ test between key assembly steps, and final test.',
+      'Amkor states stacking of up to 16 active dies, dies thinned below 30 μm, and that stacks above nine dies generally combine die and package stacking to manage test, yield and logistics.',
+    ],
+    illustrative: [
+      'The 95% die yield and 99.5% joining yield are round numbers for the arithmetic, not Amkor figures.',
+      'The monitoring-station example applies the same multiplication to a made-up network of eight stations.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Volcano monitoring networks meet the same arithmetic. If each of eight stations works 95% of the time on its own, all eight work at once only about two thirds of the time, which is one reason networks carry more stations than the minimum.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI accelerators place several memory stacks beside the processor in one package, so each package depends on many dies at once. See how that package is built.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Testing dies on the wafer is where the sorting starts.',
+        href: '/knowledge/processes/wafer-acceptance-test-and-wafer-sort',
+        linkLabel: 'Wafer sort',
+      },
+    ],
+    sources: [
+      {
+        id: 'amkor-test',
+        title: 'IC Semiconductor Test Services',
+        publisher: 'Amkor Technology',
+        url: 'https://amkor.com/test-services/',
+        supports: 'Distributed test for 2.5D and 3D packages in AI, networking and computing.',
+      },
+      {
+        id: 'amkor-3d-stack',
+        title: '3D Stacked Die Packaging',
+        publisher: 'Amkor Technology',
+        url: 'https://amkor.com/technology/3d-stacked-die/',
+        supports: 'Up to 16 active dies, dies below 30 μm, and combining die and package stacking above nine dies to manage test, yield and logistics.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+    question: 'Why does AI memory sit inside the same package as the processor?',
+    shortAnswer:
+      'An AI processor needs data faster than ordinary memory on a circuit board can deliver it. High-bandwidth memory gets its speed by being very wide: about a thousand data lines per stack. Wiring that many lines is practical only over a very short, dense connection, so the memory stacks and the processor are mounted together on a silicon base called an interposer.',
+    predictions: [
+      {
+        prompt: 'The HBM3 standard gives 6.4 Gb/s per data line and 819 GB/s per memory stack. How many data lines is that?',
+        options: ['About 64', 'About 1,024', 'About 1 million'],
+        answer: 1,
+        reveal: '819 GB/s is about 6,554 Gb/s. Divided by 6.4 Gb/s per line, that is 1,024 lines. The speed comes from the width.',
+      },
+      {
+        prompt: 'Can the silicon interposer under the chips be bigger than one lithography exposure field?',
+        options: ['No, never', 'Yes', 'Only for memory chips'],
+        answer: 1,
+        reveal: 'TSMC says its CoWoS-S interposer can reach about 3.3 times the reticle size, around 2,700 mm², which is far larger than a single exposure field.',
+      },
+    ],
+    worked: {
+      title: 'Where the bandwidth comes from',
+      steps: [
+        'One HBM3 stack: 819 GB/s × 8 bits per byte ≈ 6,554 Gb/s, and 6,554 ÷ 6.4 = 1,024 data lines.',
+        'A memory channel 64 bits wide at the same 6.4 Gb/s per line gives 64 × 6.4 ÷ 8 = 51.2 GB/s.',
+        'So one HBM3 stack carries 16 times the data of that 64-bit channel at the same line speed.',
+        'Six stacks around one processor would give about 4.9 TB/s.',
+      ],
+      result: 'Memory bandwidth here comes from width, not from faster lines. Width means thousands of short wires, which is the job advanced packaging does.',
+    },
+    established: [
+      'JEDEC’s HBM3 standard defines data rates up to 6.4 Gb/s, equal to 819 GB/s per device, and 4-high, 8-high and 12-high stacks.',
+      'TSMC describes CoWoS as its 2.5D packaging for high-performance computing and AI, with a CoWoS-S interposer up to about 3.3 times the reticle size.',
+    ],
+    illustrative: [
+      'The 64-bit channel and the six-stack total are comparisons made for the arithmetic, not a specific product.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'No volcano lesson matches this one directly. The Mayon Volcano app is where the rest of these lessons live, with the same predict-first habit.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'This is the package inside most AI accelerators. Companies such as Amkor assemble and test packages like it.',
+        href: '/knowledge/suppliers/amkor-technology',
+        linkLabel: 'Amkor Technology',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Every die in that package is printed from a mask first. See how the masks are written.',
+        href: '/knowledge/equipment/electron-beam-mask-writer',
+        linkLabel: 'Electron-beam mask writer',
+      },
+    ],
+    sources: [
+      {
+        id: 'jedec-hbm3',
+        title: 'JEDEC Publishes HBM3 Update to High Bandwidth Memory (HBM) Standard',
+        publisher: 'JEDEC via Business Wire (January 2022)',
+        url: 'https://www.businesswire.com/news/home/20220127005320/en/JEDEC-Publishes-HBM3-Update-to-High-Bandwidth-Memory-HBM-Standard',
+        supports: 'HBM3 data rates up to 6.4 Gb/s, 819 GB/s per device, and stack heights.',
+      },
+      {
+        id: 'tsmc-cowos',
+        title: 'CoWoS',
+        publisher: 'TSMC 3DFabric',
+        url: 'https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm',
+        supports: 'CoWoS as 2.5D packaging for HPC and AI, and the CoWoS-S interposer up to about 3.3 times reticle size.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

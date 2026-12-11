@@ -14,6 +14,9 @@ import {
   knowledgeSupplierPath,
 } from '@/lib/knowledge-process-profiles'
 import { getIntelligenceBriefSlugsForKnowledgeObject } from '@/lib/intelligence-knowledge-links'
+import { KnowledgeLessonBlock, lessonJsonLd } from '@/components/knowledge/KnowledgeLessonBlock'
+import { knowledgeLesson } from '@/lib/knowledge-lessons'
+import { searchClickMetadata } from '@/lib/search-click-pilot'
 
 type PageProps = { params: Promise<{ slug: string }> }
 
@@ -23,12 +26,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const supplier = getKnowledgeSupplierBySlug((await params).slug)
   if (!supplier) return {}
   const path = knowledgeSupplierPath(supplier)
-  return {
+  return searchClickMetadata(path, {
+    metadataBase: new URL(SITE_URL),
     title: `${supplier.name} Semiconductor Capability Profile | Maha Knowledge`,
     description: `${supplier.summary} Evidence boundary: ${supplier.boundary}`,
     alternates: { canonical: path },
     openGraph: { title: `${supplier.name} Semiconductor Capability Profile`, description: supplier.summary, url: `${SITE_URL}${path}`, siteName: 'Maha Strategies', images: [{ url: '/og-master.png', width: 1200, height: 630, alt: `${supplier.name} capability profile` }] },
-  }
+  })
 }
 
 export default async function SupplierProfilePage({ params }: PageProps) {
@@ -37,6 +41,7 @@ export default async function SupplierProfilePage({ params }: PageProps) {
   const upliftRoute = knowledgeSupplierPath(supplier)
   const processes = supplier.processIds.map(getKnowledgeArticle).filter((article) => article !== undefined)
   const sources = supplier.sourceIds.map(getKnowledgeSource).filter((source) => source !== undefined)
+  const lesson = knowledgeLesson(upliftRoute)
   const relatedBriefs = getIntelligenceBriefSlugsForKnowledgeObject(supplier.id).map(getBriefBySlug).filter((brief) => brief !== undefined)
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'ProfilePage',
@@ -62,6 +67,7 @@ export default async function SupplierProfilePage({ params }: PageProps) {
           <p className="mt-6 max-w-3xl font-serif text-lg leading-8 text-zinc-400">{supplier.summary}</p>
         </header>
         <EvidenceStatus route={upliftRoute} />
+        {lesson ? <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(lessonJsonLd(lesson, SITE_URL, supplier.name)).replace(/</g, '\\u003c') }} /><KnowledgeLessonBlock lesson={lesson} /></> : null}
 
         <section className="mt-10 grid gap-px border border-zinc-800 bg-zinc-800 md:grid-cols-2">
           <div className="bg-zinc-950 p-6">
