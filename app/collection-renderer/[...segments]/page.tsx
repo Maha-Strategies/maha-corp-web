@@ -4,18 +4,23 @@ import { notFound } from 'next/navigation'
 import { currentHostSitemap } from '@/app/sitemap'
 import { COLLECTION_ORIGIN, collectionLabel, collectionModel } from '@/lib/collection-hubs'
 import { isCollectionHub } from '@/lib/collection-hub-paths'
+import FiveLandscapesHub from '@/components/knowledge/FiveLandscapesHub'
+import { HUB_SEARCH_COPY, SANGAM_HUB_PATH } from '@/lib/sangam-landscapes-hub'
 
 type Props = { params: Promise<{ segments: string[] }> }
 export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = '/' + (await params).segments.join('/')
   if (!isCollectionHub(path)) return {}
+  const searchCopy = HUB_SEARCH_COPY[path]
+  if (searchCopy) return { title: searchCopy.title, description: searchCopy.description, alternates: { canonical: COLLECTION_ORIGIN + path }, openGraph: { title: searchCopy.title, description: searchCopy.description, url: COLLECTION_ORIGIN + path, type: 'article' } }
   return { title: `${collectionLabel(path)} | Maha Strategies`, description: `Explore ${collectionLabel(path).toLowerCase()}, related topics, and published guides.`, alternates: { canonical: COLLECTION_ORIGIN + path } }
 }
 export default async function CollectionPage({ params }: Props) {
   const path = '/' + (await params).segments.join('/')
   if (!isCollectionHub(path)) notFound()
   const model = collectionModel(path, await currentHostSitemap())!
+  if (path === SANGAM_HUB_PATH) return <FiveLandscapesHub ancestors={model.ancestors} evidencePages={[...model.subcollections, ...model.articles]} />
   const links = [...model.subcollections, ...model.articles]
   const structuredData = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: model.title, url: COLLECTION_ORIGIN + path, mainEntity: { '@type': 'ItemList', itemListElement: links.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: collectionLabel(p), url: COLLECTION_ORIGIN + p })) } }
   return <main className="evidence-page"><div className="evidence-container">

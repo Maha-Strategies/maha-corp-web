@@ -106,7 +106,9 @@ test('every route belongs to one declared visual system', () => {
   // policy reader, introducing no new visual system.
   // 79 -> 81: Computational Architecture hub and finite article template.
   // paper 133 -> 134: /about/technology owns the existing evidence-page boundary.
-  assert.deepEqual(groups, { paper: 148, apps: 14, books: 42, docs: 1, knowledge: 81, intelligence: 2, operator: 32, internal: 1 })
+  // paper 148 -> 149: /mayon/how-we-check, the app's method page. It owns the
+  // existing evidence-page boundary directly and introduces no new renderer.
+  assert.deepEqual(groups, { paper: 149, apps: 14, books: 42, docs: 1, knowledge: 81, intelligence: 2, operator: 32, internal: 1 })
 })
 
 test('Apps, Books, Docs, Knowledge, and Intelligence own bounded cyber-light overlays', () => {
