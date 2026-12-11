@@ -202,6 +202,18 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Ion Implantation: Counting Dopant Atoms by Current',
     description: 'How dose = current x time / (charge x area) counts implanted atoms, why 10^15 per cm² takes 160 µA for 1 cm², and why annealing follows.',
   },
+  '/knowledge/suppliers/lam-research': {
+    title: 'Lam Research: Why Deep Etching Needs Selectivity',
+    description: 'What Lam Research makes, how aspect ratio and selectivity work, and why a 6 μm hole at 4 to 1 selectivity uses up 1.5 μm of mask.',
+  },
+  '/knowledge/equipment/chemical-mechanical-planarization-polisher': {
+    title: 'CMP Polisher: How Long Does Copper Take to Flatten?',
+    description: 'Preston’s equation explained with real rates: copper at 112 nm per minute, why hard films polish 100 times slower, and what doubling pressure does.',
+  },
+  '/knowledge/physical-ai/simulation-and-domain-randomization': {
+    title: 'Domain Randomization: Robots Trained on Fake Images',
+    description: 'How a model trained only on simulated scenes found objects to 1.5 cm in the real world, why 1,000 textures mattered, and where the method stops.',
+  },
 }
 
 export function searchClickCopy(path: string) {

@@ -3085,6 +3085,213 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/suppliers/lam-research',
+    question: 'Why does etching a deep hole in a memory chip need a mask that is not eaten first?',
+    shortAnswer:
+      'Lam Research makes etch and clean machines. Etching cuts patterns into the wafer, and every etch also wears away the protective mask a little. Selectivity says how much faster the target material goes than the mask. The deeper the hole, the more mask you need, which is why selectivity and aspect ratio matter so much in stacked memory.',
+    predictions: [
+      {
+        prompt: 'A hole is etched 6 μm deep. The stack etches 4 times faster than the mask. How much mask is used up?',
+        options: ['0.6 μm', '1.5 μm', '24 μm'],
+        answer: 1,
+        reveal: '6 ÷ 4 = 1.5 μm. The mask has to be thicker than that at the start, or the hole will widen at the top before it reaches the bottom.',
+      },
+      {
+        prompt: 'A wet etch is the same speed in every direction. It goes 1 μm down through a 100 nm opening. How wide is the opening now?',
+        options: ['About 100 nm', 'About 1.1 μm', 'About 2.1 μm'],
+        answer: 2,
+        reveal: 'It also eats 1 μm sideways on each side: 0.1 + 1 + 1 = 2.1 μm. That is why deep, narrow features use dry etch, where ions give the etch a direction.',
+      },
+    ],
+    worked: {
+      title: 'Aspect ratio and mask budget',
+      steps: [
+        'Aspect ratio is depth divided by width. A hole 6 μm deep and 100 nm wide is 6,000 ÷ 100 = 60 to 1.',
+        'With a selectivity of 4 to 1, reaching 6 μm costs 6 ÷ 4 = 1.5 μm of mask.',
+        'Doubling the selectivity to 8 to 1 halves that to 0.75 μm, so the same mask can protect a hole twice as deep.',
+        'Stacking more memory layers makes the hole deeper, so each gain in selectivity buys more layers before the mask runs out.',
+      ],
+      result: 'For a deep etch, selectivity sets how much mask you need, and direction sets whether the hole stays narrow.',
+    },
+    established: [
+      'Lam defines aspect ratio as the ratio between the depth and the width of a structure, and selectivity as the difference in etch rate between two materials.',
+      'Lam describes wet etch as typically isotropic, with the same rate vertically and horizontally, and dry etch as using ions that give the etch its direction.',
+      'Lam says NAND memory is scaling to 400 stacked layers and beyond, and that devices range from a few micrometres to tens of micrometres tall.',
+    ],
+    illustrative: [
+      'The 6 μm depth, 100 nm width and the 4 to 1 and 8 to 1 selectivities are round numbers for the arithmetic, not figures for any Lam tool or process.',
+      'Real masks also erode at the edges and holes taper, so the simple division is a first estimate only.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: a gully cut by running water deepens and widens at the same time. Etching a hole that only deepens is the hard part, and in a fab that takes ions with a direction.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI servers need more memory and storage, and stacked memory gets its capacity by adding layers. Each layer added makes the etched holes deeper.',
+        href: '/knowledge/processes/plasma-etch-and-pattern-transfer',
+        linkLabel: 'Plasma etch',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Before etching comes the pattern itself, printed by light.',
+        href: '/knowledge/processes/photolithography',
+        linkLabel: 'Photolithography',
+      },
+    ],
+    sources: [
+      {
+        id: 'lam-etch-essentials',
+        title: 'Etch Essentials: The Building Blocks of AI Era Microchips',
+        publisher: 'Lam Research',
+        url: 'https://newsroom.lamresearch.com/etch-essentials-semiconductor-manufacturing',
+        supports: 'Definitions of aspect ratio, selectivity, isotropic wet etch and directional dry etch; NAND scaling to 400 layers and beyond.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/equipment/chemical-mechanical-planarization-polisher',
+    question: 'How long does it take to polish copper flat, and what makes it faster?',
+    shortAnswer:
+      'A CMP polisher presses the wafer against a spinning pad with a chemical slurry. The simplest rule, Preston’s equation, says removal speed grows with pressure times speed. Harder films polish far more slowly, so the same tool can remove one material and nearly stop on another.',
+    predictions: [
+      {
+        prompt: 'Under Preston’s rule, you double the pressure and halve the pad speed. What happens to the removal rate?',
+        options: ['It doubles', 'It stays the same', 'It halves'],
+        answer: 1,
+        reveal: 'Rate goes with pressure times speed. 2 × 0.5 = 1, so the rate is unchanged.',
+      },
+      {
+        prompt: 'In one MIT study, about how many times faster did aluminium polish than silicon nitride, per metre of pad travel?',
+        options: ['About 2 times', 'About 10 times', 'About 100 times'],
+        answer: 2,
+        reveal: 'The normalised rates ran from about 10 nm per metre for aluminium down to about 0.1 nm per metre for silicon nitride, a factor of about 100. Hard films act as a natural stop.',
+      },
+    ],
+    worked: {
+      title: 'Clearing copper',
+      steps: [
+        'The MIT study polished at 48 kPa and 0.7 m/s. With 300 nm abrasive, copper came off at about 112 nm per minute.',
+        'In one minute the pad travels 0.7 × 60 = 42 m, so that is about 112 ÷ 42 ≈ 2.7 nm per metre.',
+        'Removing 500 nm of excess copper at 112 nm per minute takes about 500 ÷ 112 ≈ 4.5 minutes.',
+        'If Preston’s rule holds, doubling the pressure to 96 kPa would roughly double the rate and halve the time to about 2.2 minutes.',
+      ],
+      result: 'Pressure, speed and the film’s hardness set the polish time. Hard layers underneath slow it down, which helps the tool stop in the right place.',
+    },
+    established: [
+      'Preston’s equation, as given in the MIT thesis: removal rate dh/dt = kₚ · p · v, where p is nominal pressure, v is relative velocity and kₚ is the Preston constant.',
+      'At 48 kPa and 0.7 m/s, removal rates across coatings ran from about 330 to 4 nm per minute, roughly in inverse proportion to hardness.',
+      'Copper removal was about 51, 112 and 133 nm per minute with 50, 300 and 1,000 nm abrasive particles.',
+    ],
+    illustrative: [
+      'The 500 nm of excess copper is a round number for the arithmetic, not a figure from the study.',
+      'Doubling the pressure assumes Preston’s rule still holds there; real pads and slurries can depart from it, and the thesis notes that pressure varies across the wafer.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: sediment carried in fast water scours a channel, and harder rock resists longer. CMP is the controlled version, with chemistry added.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Stacked chips and memory are bonded face to face, and the surfaces have to be very flat to join. Polishing is part of how they get there.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'See where the copper being polished comes from.',
+        href: '/knowledge/processes/copper-interconnects-and-cmp',
+        linkLabel: 'Copper interconnects',
+      },
+    ],
+    sources: [
+      {
+        id: 'mit-lai-cmp-ch3',
+        title: 'Mechanics, Mechanisms, and Modeling of the Chemical Mechanical Polishing Process, chapter 3',
+        publisher: 'MIT (J. Lai thesis)',
+        url: 'https://web.mit.edu/cmp/publications/thesis/jiunyulai/ch3.pdf',
+        supports: 'Preston’s equation and its terms; removal rates at 48 kPa and 0.7 m/s; normalised rates for aluminium and silicon nitride; copper rates by abrasive size.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/physical-ai/simulation-and-domain-randomization',
+    question: 'Can a robot learn to see from simulated images alone?',
+    shortAnswer:
+      'Domain randomization trains a model on simulated scenes that change at random: colours, lights, camera position, clutter. If enough is varied, the real world looks like one more variation. In the original study it worked to about 1.5 cm, though the real-world error was several times the simulated error.',
+    predictions: [
+      {
+        prompt: 'Tobin and colleagues trained an object locator only on simulated images. How close did it get in the real world?',
+        options: ['About 0.3 cm', 'About 1.5 cm', 'About 15 cm'],
+        answer: 1,
+        reveal: 'About 1.5 cm on average, with no real images in training. On simulated images the error was 0.3 to 0.5 cm, so some of the gap to reality remained.',
+      },
+      {
+        prompt: 'What happened when the training used fewer than 1,000 different textures?',
+        options: ['Nothing changed', 'Performance dropped sharply', 'Performance improved'],
+        answer: 1,
+        reveal: 'The authors report that performance degraded significantly below 1,000 textures. Variety in appearance mattered more than more of the same.',
+      },
+    ],
+    worked: {
+      title: 'Reading the gap',
+      steps: [
+        'Simulated error was 0.3 to 0.5 cm and real error about 1.5 cm, so the real error was 3 to 5 times larger.',
+        'The camera was moved at random within a box 10 cm by 5 cm by 10 cm. A real camera placed inside that box is a setting the model has seen something like.',
+        'A real camera mounted 20 cm from the nominal position lies outside every training sample, so the study gives no promise there.',
+        'The test for a new setting is to ask whether each real condition falls inside the ranges that were randomized.',
+      ],
+      result: 'Domain randomization covers what was varied, over the ranges it was varied. Anything outside those ranges needs its own test.',
+    },
+    established: [
+      'Tobin and colleagues report real-world localization accurate to about 1.5 cm on average, trained only on simulated images, with simulated error of 0.3 to 0.5 cm.',
+      'Each scene had 0 to 10 distractor objects, and the camera was placed at random within a 10 by 5 by 10 cm box.',
+      'Performance degraded significantly with fewer than 1,000 textures, and improved with training data up to about 50,000 samples.',
+    ],
+    illustrative: [
+      'The camera 20 cm away from nominal is a made-up case to show what lies outside the randomized range.',
+      'The volcano camera example applies the idea to a made-up monitoring setup.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A camera watching a volcano sees dawn, haze, cloud and night glow. A model trained on varied lighting copes with more of those days, but only the kinds of days it was shown.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Rendering hundreds of thousands of varied scenes is compute work, which is part of why robotics training runs on the same accelerator hardware as other AI.',
+        href: '/knowledge/suppliers/amkor-technology',
+        linkLabel: 'How AI chips are packaged',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'See how large robot models report success, and what that number covers.',
+        href: '/knowledge/physical-ai/vision-language-action-models',
+        linkLabel: 'Vision-language-action models',
+      },
+    ],
+    sources: [
+      {
+        id: 'tobin-domain-randomization',
+        title: 'Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World',
+        publisher: 'Tobin et al., IROS 2017 (arXiv 1703.06907)',
+        url: 'https://ar5iv.arxiv.org/html/1703.06907',
+        supports: 'Real-world accuracy of about 1.5 cm, simulated error 0.3 to 0.5 cm, 0 to 10 distractors, the camera box, the texture threshold and the data-size results.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {
