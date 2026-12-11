@@ -3715,6 +3715,74 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/processes/wire-bonding-and-flip-chip-interconnect',
+    question: 'Why do big chips use bumps underneath instead of wires around the edge?',
+    shortAnswer:
+      'Wire bonding connects pads around the edge of a chip with thin gold, copper or aluminium wires. Flip chip turns the chip over and connects it through a grid of bumps across its whole face. Edge pads grow with the chip’s side length, but a grid grows with its area, so larger chips run out of edge long before they run out of face.',
+    predictions: [
+      {
+        prompt: 'A 5 mm square chip has one row of 25 µm wire-bond pads at 160 µm pitch around its edge. About how many pads fit?',
+        options: ['About 31', 'About 125', 'About 960'],
+        answer: 1,
+        reveal: 'The edge is 4 × 5 mm = 20 mm, and 20,000 ÷ 160 = 125 pads.',
+      },
+      {
+        prompt: 'Double the chip to 10 mm square. How do the edge pads and a full grid at the same pitch change?',
+        options: ['Both double', 'Edge pads double, the grid quadruples', 'Both quadruple'],
+        answer: 1,
+        reveal: 'The edge doubles to 250 pads. A grid of 31 × 31 = 961 becomes 62 × 62 = 3,844, four times as many.',
+      },
+    ],
+    worked: {
+      title: 'Edge against face on a 5 mm chip',
+      steps: [
+        'Tyndall’s rules give 160 µm minimum pad pitch for 25 µm gold or copper ball bonds, and 120 µm for 17 µm gold.',
+        'One row around a 5 mm chip: 20,000 ÷ 160 = 125 pads, or 20,000 ÷ 120 ≈ 166 with the finer wire.',
+        'A grid at the same 160 µm pitch across the face: 5,000 ÷ 160 ≈ 31 per side, so 31 × 31 = 961 sites, about 7.7 times as many.',
+        'At 10 mm the gap widens: 250 edge pads against 3,844 grid sites, about 15 times as many.',
+      ],
+      result: 'Edge connections scale with the side of the chip and grid connections with its area, so the bigger the chip, the more a grid wins.',
+    },
+    established: [
+      'Tyndall National Institute’s wire-bond design rules list ball bonding with 17, 25 and 50 µm gold and 25 µm copper wire, and wedge bonding with gold and 25 µm aluminium.',
+      'They give minimum chip pad pitch of 120 µm for 17 µm gold, 160 µm for 25 µm gold, copper and aluminium, and 300 µm for 50 µm gold.',
+    ],
+    illustrative: [
+      'The single row of pads, the 5 and 10 mm chip sizes and the 160 µm grid are made-up cases for the arithmetic. Real chips use staggered rows, and real bump grids use their own, usually finer, pitches.',
+      'The grid figure counts sites, not the number a real design would use for signals, power and ground.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: stations placed around the rim of a crater grow with its circumference, while stations covering its floor grow with its area.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI processors are large and need thousands of power and data connections, which is why they sit on bump grids and, increasingly, on finer-pitch packages beside their memory.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'See how precisely a chip must be placed as the pitch shrinks.',
+        href: '/knowledge/equipment/die-attach-flip-chip-and-thermocompression-bonder',
+        linkLabel: 'Die bonders',
+      },
+    ],
+    sources: [
+      {
+        id: 'tyndall-wirebond-rules',
+        title: 'Wirebond Process Capabilities and Design Rules',
+        publisher: 'Tyndall National Institute',
+        url: 'https://www.tyndall.ie/contentFiles/files/Wirebond_Process_Capabilities_%26_Design_Rules(1).pdf',
+        supports: 'Wire materials and diameters for ball and wedge bonding, and minimum chip pad size and pitch for each.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

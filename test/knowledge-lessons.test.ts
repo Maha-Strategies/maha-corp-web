@@ -230,4 +230,12 @@ test('worked figures in the lessons are right', () => {
     const Ad = Bd / ((6.23e6 * Math.exp(-2.0 / kT)) / 1.68)
     assert.equal(((0.01 + Ad * 0.1) / Bd).toFixed(1), '3.2')
   }
+  // batch 18
+  assert.equal((4 * 5000) / 160, 125)
+  assert.equal(Math.floor((4 * 5000) / 120), 166)
+  assert.equal(Math.floor(5000 / 160) ** 2, 961)
+  assert.equal((961 / 125).toFixed(1), '7.7')
+  assert.equal((4 * 10000) / 160, 250)
+  assert.equal(Math.floor(10000 / 160) ** 2, 3844)
+  assert.equal(Math.round(3844 / 250), 15)
 })

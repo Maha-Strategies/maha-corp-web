@@ -238,6 +238,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Thermal Oxidation: How Long to Grow 100 nm of Oxide?',
     description: 'The Deal–Grove model worked through: at 1000 °C steam grows 100 nm of oxide in about 10 minutes, dry oxygen in about 3 hours, and why growth slows.',
   },
+  '/knowledge/processes/wire-bonding-and-flip-chip-interconnect': {
+    title: 'Wire Bonding vs Flip Chip: Why Big Chips Use Bumps',
+    description: 'Wire-bond pads fit only around a chip’s edge. Worked numbers: 125 pads on a 5 mm chip at 160 µm pitch, against 961 sites for a bump grid.',
+  },
 }
 
 export function searchClickCopy(path: string) {
