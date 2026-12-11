@@ -3504,6 +3504,149 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/suppliers/applied-materials',
+    question: 'How do you grow a film exactly 2 nanometres thick?',
+    shortAnswer:
+      'Applied Materials makes machines that deposit, implant and polish the layers of a chip. One of its methods, atomic layer deposition, adds material one thin layer per cycle, and each cycle stops by itself. So thickness is set by counting cycles, and the film coats the sides and bottoms of 3D shapes as evenly as the top.',
+    predictions: [
+      {
+        prompt: 'A film grows 1.0 Å per cycle. How many cycles make it 2 nm thick?',
+        options: ['2', '20', '200'],
+        answer: 1,
+        reveal: '2 nm is 20 Å, and 20 ÷ 1.0 = 20 cycles. Thickness is set by counting, not by timing a flow.',
+      },
+      {
+        prompt: 'In a deep, narrow trench, how does the film at the bottom compare with the film at the top?',
+        options: ['Much thinner', 'About the same', 'Much thicker'],
+        answer: 1,
+        reveal: 'Each cycle stops once the surface is covered, wherever that surface is. Applied describes ALD films as extremely conformal and uniform in thickness.',
+      },
+    ],
+    worked: {
+      title: 'How long 20 cycles take',
+      steps: [
+        'In the University of Pennsylvania aluminium oxide recipe at 200 °C, each cycle is a 0.015 s water pulse, 8 s wait, a 0.015 s precursor pulse and 8 s wait: about 16 s.',
+        '20 cycles × 16 s ≈ 320 s, a little over 5 minutes, for 2 nm at 1.0 Å per cycle.',
+        'At 300 °C the waits are 3 s each, so a cycle is about 6 s and 20 cycles take about 2 minutes, at the same 1.0 Å per cycle.',
+        'Most of the time is waiting for the gas to clear, which is the price of a reaction that stops itself.',
+      ],
+      result: 'ALD trades speed for control: thickness is counted in cycles, and each cycle is mostly purge time.',
+    },
+    established: [
+      'Applied Materials says ALD builds material a monolayer at a time through a self-limiting surface reaction, so film thickness depends only on the number of cycles, and the films are extremely conformal.',
+      'The University of Pennsylvania recipe page gives aluminium oxide growth of 0.91 to 1.0 Å per cycle between 150 and 300 °C, with 0.015 s pulses and waits of 8 s at 200 °C and 3 s at 300 °C.',
+    ],
+    illustrative: [
+      'The 2 nm target is a round number for the arithmetic. Cycle times leave out valve and handling overhead.',
+      'Production tools from Applied and others use their own recipes, which this lesson does not describe.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: ash from each eruption settles as its own layer, and geologists count layers to read the history. ALD runs that idea forward: count the layers to set the thickness.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Modern transistors are 3D shapes, and a film that coats every side evenly is part of how they are built at the scale AI processors need.',
+        href: '/knowledge/processes/thin-film-deposition',
+        linkLabel: 'Thin-film deposition',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'After films go on, some must be polished flat.',
+        href: '/knowledge/equipment/chemical-mechanical-planarization-polisher',
+        linkLabel: 'CMP polisher',
+      },
+    ],
+    sources: [
+      {
+        id: 'applied-ald',
+        title: 'Atomic Layer Deposition',
+        publisher: 'Applied Materials',
+        url: 'https://www.appliedmaterials.com/us/en/semiconductor/products/processes/ald.html',
+        supports: 'Monolayer-at-a-time growth, self-limiting reaction, thickness set by cycle count, conformal films.',
+      },
+      {
+        id: 'upenn-ald-recipes',
+        title: 'ALD Recipes',
+        publisher: 'University of Pennsylvania, Singh Center for Nanotechnology',
+        url: 'https://www.engineering.upenn.edu/~nanosop/ALD_Recipes.htm',
+        supports: 'Aluminium oxide growth per cycle at 150 to 300 °C, and the pulse and wait times for each temperature.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/equipment/die-attach-flip-chip-and-thermocompression-bonder',
+    question: 'How precisely must a chip be placed to connect at a 10 µm pitch?',
+    shortAnswer:
+      'A bonder picks up a die, lines it up and joins it to a substrate or another chip. Packaging is moving to finer connection pitches to fit more links between chips. Halving the pitch gives four times the connections per square millimetre, and placement has to get about ten times finer than the pitch.',
+    predictions: [
+      {
+        prompt: 'Connection pitch shrinks from 40 µm to 10 µm. How many more connections fit per mm²?',
+        options: ['4 times', '16 times', '40 times'],
+        answer: 1,
+        reveal: 'Density is 1 ÷ pitch². 40 µm gives 625 per mm² and 10 µm gives 10,000 per mm², which is 16 times more.',
+      },
+      {
+        prompt: 'By Besi’s rule of thumb, what placement accuracy does a 10 µm pitch need?',
+        options: ['About 10 µm', 'About 1 µm', 'About 0.1 µm'],
+        answer: 1,
+        reveal: 'Besi gives placement accuracy at 3σ of roughly the pitch divided by 10, so about 1 µm.',
+      },
+    ],
+    worked: {
+      title: 'Pitch, density and placement',
+      steps: [
+        'At 40 µm pitch: 1,000 ÷ 40 = 25 connections per mm along each side, so 25² = 625 per mm². Placement needs about 4 µm.',
+        'At 10 µm: 100² = 10,000 per mm², and placement needs about 1 µm.',
+        'At 2 µm: 500² = 250,000 per mm², and placement needs about 0.2 µm, or 200 nm.',
+        'Besi shows a gantry at 2 µm at 3σ and an alignment method at 200 nm at 3σ, so each pitch step needs a different class of machine.',
+      ],
+      result: 'Connections grow with the square of the pitch shrink, and placement accuracy has to shrink in step with the pitch.',
+    },
+    established: [
+      'Besi’s ECTC presentation gives placement accuracy at 3σ of about the bump pitch divided by 10, and areal density as 1 over pitch squared.',
+      'It lists roadmaps from 40 to 10 µm pitch for 2.5D and 3D packages and 10 to 2 µm for chiplet platforms, a gantry at 2 µm at 3σ, and 200 nm at 3σ at 1,000 units per hour.',
+    ],
+    illustrative: [
+      'The three pitches are chosen from Besi’s roadmap ranges to show the arithmetic, not taken from any one product.',
+      'Real bonds also depend on surface preparation, heat, force and flatness, which the arithmetic leaves out.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Grids work the same way on a map: halve the spacing between monitoring points and you need four times as many points to cover the same ground.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI packages place memory and processor chiplets side by side or stacked, and finer pitch means more wires between them in the same space.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Every die placed in a package should be tested first.',
+        href: '/knowledge/suppliers/amkor-technology',
+        linkLabel: 'Amkor and package testing',
+      },
+    ],
+    sources: [
+      {
+        id: 'besi-ectc-behler',
+        title: 'Besi presentation at ECTC (Behler)',
+        publisher: 'Besi',
+        url: 'https://www.ectc.net/files/68/Behler%20Besi.pdf',
+        supports: 'Placement accuracy at 3σ of about pitch divided by 10; density 1 over pitch squared; pitch roadmaps; 2 µm and 200 nm at 3σ placement figures.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

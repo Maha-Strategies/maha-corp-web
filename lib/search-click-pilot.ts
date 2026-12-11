@@ -226,6 +226,14 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'OpenVLA: What It Takes to Train a Robot AI Model',
     description: 'OpenVLA in numbers: 7B parameters, 970k robot demos, 21,500 GPU-hours to train, 6 decisions a second on one GPU, and what its success rate covers.',
   },
+  '/knowledge/suppliers/applied-materials': {
+    title: 'Applied Materials: How a 2 nm Film Is Grown',
+    description: 'What Applied Materials makes, how atomic layer deposition sets thickness by counting cycles, and why 20 cycles at 1 Å each take about 5 minutes.',
+  },
+  '/knowledge/equipment/die-attach-flip-chip-and-thermocompression-bonder': {
+    title: 'Die Bonders: How Precise Is Chip Placement?',
+    description: 'Why shrinking connection pitch from 40 to 10 µm gives 16 times the links per mm², and why placement must be about one tenth of the pitch.',
+  },
 }
 
 export function searchClickCopy(path: string) {
