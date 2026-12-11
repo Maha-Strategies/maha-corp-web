@@ -130,6 +130,22 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Riemann Zeta Function: Why ζ(2) = π²/6, With Examples',
     description: 'What ζ(s) adds up, why 1 + 1/2 + 1/3 + … never settles, and how five terms plus a tail estimate give ζ(2) = π²/6 to five figures.',
   },
+  '/knowledge/mathematics/orthogonal-polynomials': {
+    title: 'Orthogonal Polynomials: Weights, Recurrence, Examples',
+    description: 'What makes two polynomials orthogonal, why the weight decides it, and how the three-term rule builds Legendre P₂ and checks it against the DLMF table.',
+  },
+  '/knowledge/nanotechnology/quantum-confinement': {
+    title: 'Quantum Confinement: Why Smaller Dots Glow Bluer',
+    description: 'Why squeezing an electron into a few nanometres widens the band gap, why half the size means four times the energy, and what a colour-based size assumes.',
+  },
+  '/knowledge/equipment/optical-patterned-wafer-inspection-system': {
+    title: 'Optical Wafer Inspection: Resolution, Nuisance, Review',
+    description: 'How an optical inspector flags defects smaller than it can resolve, Abbe’s λ/2NA limit worked through, and why the nuisance share decides review time.',
+  },
+  '/knowledge/equipment/electron-beam-mask-writer': {
+    title: 'Electron-Beam Mask Writer: How Photomasks Are Written',
+    description: 'How electron beams write the master pattern for chips, why a scanner’s 4× shrink matters, and how one mask error is copied across thousands of fields.',
+  },
 }
 
 export function searchClickCopy(path: string) {

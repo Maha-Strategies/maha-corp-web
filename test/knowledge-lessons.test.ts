@@ -117,4 +117,20 @@ test('worked figures in the lessons are right', () => {
   let h = 0
   for (let n = 1; n <= 100; n++) h += 1 / n
   assert.equal(h.toFixed(2), '5.19')
+  // batch 7
+  assert.equal((4 / 3 - 2).toFixed(6), (-2 / 3).toFixed(6))
+  assert.equal(((9 * 2) / 5 - (6 * 2) / 3 + 2) / 4, 0.4)
+  assert.equal((2 / (2 * 2 + 1)).toFixed(6), '0.400000')
+  const box = (L: number) => (6.62607015e-34 ** 2 / (8 * 9.1093837e-31 * (L * 1e-9) ** 2)) / 1.602176634e-19
+  assert.equal(box(1).toFixed(3), '0.376')
+  assert.equal(box(5).toFixed(3), '0.015')
+  assert.equal(box(2.5).toFixed(3), '0.060')
+  assert.equal(((12.5 / 4.5) ** 2).toFixed(1), '7.7')
+  assert.equal(Math.round(266 / (2 * 0.9)), 148)
+  assert.equal(2000 * 0.05, 100)
+  assert.equal(40 * 0.05, 2)
+  assert.equal(Math.round(40 * 0.2), 8)
+  assert.equal(26 * 33, 858)
+  assert.equal(Math.floor((Math.PI * 150 ** 2) / 858), 82)
+  assert.equal(40 * 4, 160)
 })

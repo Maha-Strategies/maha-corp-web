@@ -1740,6 +1740,328 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/mathematics/orthogonal-polynomials',
+    question: 'What does it mean for two polynomials to be orthogonal?',
+    shortAnswer:
+      'Two polynomials are orthogonal on an interval when you multiply them, weight the product by a chosen function, and the area comes out to zero. The weight is part of the definition: the same pair can be orthogonal under one weight and not under another. Families built this way can be generated one after another by a short recurrence.',
+    predictions: [
+      {
+        prompt: 'On −1 to 1, with every point weighted equally, are the polynomials 1 and x orthogonal?',
+        options: ['Yes', 'No', 'Only near zero'],
+        answer: 0,
+        reveal: 'Their product is x, and the area under x from −1 to 1 is zero, because the negative half cancels the positive half. So 1 and x are orthogonal under equal weight.',
+      },
+      {
+        prompt: 'The Chebyshev polynomial T₂ is 2x² − 1. Is it orthogonal to 1 on −1 to 1 with equal weight?',
+        options: ['Yes', 'No, the weight has to change', 'Every polynomial is orthogonal to 1'],
+        answer: 1,
+        reveal: 'With equal weight the area under 2x² − 1 is 4/3 − 2 = −2/3, not zero. Chebyshev polynomials are orthogonal under the weight 1/√(1 − x²), which leans on the ends of the interval. Orthogonality always comes with its weight.',
+      },
+    ],
+    worked: {
+      title: 'Build the next Legendre polynomial and check it',
+      steps: [
+        'Legendre polynomials use equal weight on −1 to 1. Start from P₀ = 1 and P₁ = x.',
+        'The recurrence is (n + 1)Pₙ₊₁ = (2n + 1)x Pₙ − n Pₙ₋₁. With n = 1: 2P₂ = 3x · x − 1, so P₂ = (3x² − 1)/2.',
+        'Check against 1: the area under (3x² − 1)/2 from −1 to 1 is (2 − 2)/2 = 0. Against x the product is odd, so that area is zero too.',
+        'Check its size: the area under P₂² is (9 · 2/5 − 6 · 2/3 + 2)/4 = 0.4, which matches the table value 2/(2n + 1) = 2/5.',
+      ],
+      result: 'The recurrence produced a polynomial orthogonal to everything before it, with the size the reference table gives. That is the whole working method: pick the weight, then let the recurrence do the rest.',
+    },
+    established: [
+      'Orthogonality is defined against a weight that must be non-negative, with positive total area and finite moments (DLMF 18.2).',
+      'Legendre polynomials have weight 1 on −1 to 1 and size 2/(2n + 1); Chebyshev T has weight (1 − x²)^(−1/2) on the same interval (DLMF Table 18.3.1).',
+      'The Legendre recurrence coefficients are (2n + 1)/(n + 1), 0 and n/(n + 1) (DLMF Table 18.9.1).',
+    ],
+    illustrative: [
+      'The tilt-record example on the mountain describes the general use of orthogonal polynomials in least-squares fitting, not a specific monitoring method at Mayon.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Fitting a smooth trend through a noisy record, such as a tiltmeter reading on a volcano’s flank, is a least-squares job. With polynomials made orthogonal over the data points, adding one more term leaves the terms already fitted unchanged.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Legendre Memory Units keep a running summary of recent input as a set of Legendre coefficients. Because the polynomials are orthogonal, each coefficient holds its own part of the recent signal.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Legendre polynomials are one family among the Legendre functions, which describe how a pull changes with direction.',
+        href: '/knowledge/mathematics/legendre-functions',
+        linkLabel: 'Legendre functions',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-18-2',
+        title: 'DLMF §18.2 General Orthogonal Polynomials',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/18.2',
+        supports: 'The definition of orthogonality against a weight and the conditions on the weight.',
+      },
+      {
+        id: 'dlmf-18-3',
+        title: 'DLMF §18.3 Definitions (classical orthogonal polynomials)',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/18.3',
+        supports: 'The intervals, weights and sizes for Legendre and Chebyshev polynomials.',
+      },
+      {
+        id: 'dlmf-18-9',
+        title: 'DLMF §18.9 Recurrence Relations and Derivatives',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/18.9',
+        supports: 'The three-term recurrence and its Legendre coefficients.',
+      },
+      {
+        id: 'voelker-2019-lmu',
+        title: 'Legendre Memory Units: Continuous-Time Representation in Recurrent Neural Networks',
+        publisher: 'Voelker, Kajić and Eliasmith, NeurIPS 2019',
+        url: 'https://papers.nips.cc/paper/2019/hash/952285b9b7e7a1be5aa7849f32ffff05-Abstract.html',
+        supports: 'That Legendre Memory Units represent a window of input with Legendre polynomials.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/nanotechnology/quantum-confinement',
+    question: 'Why does a smaller quantum dot glow a bluer colour?',
+    shortAnswer:
+      'In a crystal only a few nanometres across, an electron is squeezed into a space smaller than it naturally spreads out. Squeezing raises its energy, so the gap the light has to jump widens as the crystal shrinks. A wider gap means bluer light. The same model also lets people work out a dot’s size from its colour, which is useful but rests on the model being right.',
+    predictions: [
+      {
+        prompt: 'Louis Brus compared cadmium sulphide particles about 4.5 nm and about 12.5 nm across. Which absorbed bluer light?',
+        options: ['The 4.5 nm particles', 'The 12.5 nm particles', 'Both the same'],
+        answer: 0,
+        reveal: 'The smaller particles absorbed bluer light. The Nobel committee’s summary of the 2023 chemistry prize describes exactly this result.',
+      },
+      {
+        prompt: 'In the simplest model, an electron sits in a box. If the box is made half as wide, what happens to its squeezing energy?',
+        options: ['It halves', 'It doubles', 'It goes up four times'],
+        answer: 2,
+        reveal: 'The energy grows as one over the width squared, so half the width gives four times the energy. That steep rise is why a few nanometres make a visible colour difference.',
+      },
+    ],
+    worked: {
+      title: 'Squeeze an electron in a box',
+      steps: [
+        'The lowest energy in a one-dimensional box of width L is h²/(8mL²). For a free electron that is about 0.376 eV when L is 1 nm.',
+        'At 10 nm it is 0.0038 eV. At 5 nm it is 0.015 eV. At 2.5 nm it is 0.060 eV: each halving multiplies it by four.',
+        'Brus’s particles differ in size by 12.5/4.5, so in this simple picture the smaller one carries (12.5/4.5)² ≈ 7.7 times the squeezing energy.',
+        'Real crystals give their electrons a lighter effective mass than a free electron, which makes the shift larger than these numbers.',
+      ],
+      result: 'Size enters as one over size squared, which is why shrinking a dot moves its colour toward blue so strongly. Running the sum backwards, from colour to size, only works if the model fits the material.',
+    },
+    established: [
+      'Smaller quantum dot particles absorb and emit bluer light, and size can be tuned to set the colour (Nobel Prize in Chemistry 2023, popular information).',
+      'Ferreira and colleagues give a size-dependent band gap formula for colloidal nanocrystals and use it to recover sizes from optical spectra, checked against microscopy.',
+    ],
+    illustrative: [
+      'The box numbers use a free electron in one dimension to show the scaling; they are not a prediction for any particular material.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Volcano observatories also measure something they cannot touch through light. A spectrometer driven under a gas plume records how much ultraviolet light sulfur dioxide absorbs, and a model turns that into an amount of gas.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Chip factories rely on the same habit. An optical inspector reports a signal from a defect it cannot resolve, and only a model or a closer look turns that signal into a size.',
+        href: '/knowledge/equipment/optical-patterned-wafer-inspection-system',
+        linkLabel: 'Optical wafer inspection',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'A size worked out from colour is one kind of measurement. See what each other method actually sees.',
+        href: '/knowledge/nanotechnology/characterisation-what-each-method-sees',
+        linkLabel: 'What each method sees',
+      },
+    ],
+    sources: [
+      {
+        id: 'nobel-2023-chemistry',
+        title: 'Popular information: The Nobel Prize in Chemistry 2023',
+        publisher: 'The Nobel Prize',
+        url: 'https://www.nobelprize.org/prizes/chemistry/2023/popular-information/',
+        supports: 'Smaller particles absorb bluer light, the Brus particle sizes, and colour set by size.',
+      },
+      {
+        id: 'ferreira-confinement',
+        title: 'Size-dependent bandgap and particle size distribution of colloidal semiconductor nanocrystals',
+        publisher: 'Ferreira et al., arXiv 1710.01376',
+        url: 'https://arxiv.org/abs/1710.01376',
+        supports: 'A size-dependent band gap model and its use to infer size from spectra.',
+      },
+      {
+        id: 'usgs-gas-math',
+        title: 'Gas math: how we know how much sulfur dioxide volcanoes emit',
+        publisher: 'US Geological Survey',
+        url: 'https://www.usgs.gov/media/images/gas-math-how-we-know-how-much-sulfur-dioxide-volcanoes-emit',
+        supports: 'Sulfur dioxide in a plume is measured by the ultraviolet light it absorbs along a spectrometer traverse.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/equipment/optical-patterned-wafer-inspection-system',
+    question: 'How can a wafer inspector flag a defect smaller than it can see?',
+    shortAnswer:
+      'An optical inspector scans whole wafers fast with light. Light cannot show detail much smaller than about half its wavelength, but a tiny particle still scatters light, so the tool can say “something is here” without showing what it is. Most of what it flags turns out to be harmless, so a slower review tool looks at a sample before anyone acts.',
+    predictions: [
+      {
+        prompt: 'An inspector uses light 266 nm long through a lens with a numerical aperture of 0.9. What is the smallest detail it can resolve?',
+        options: ['About 15 nm', 'About 150 nm', 'About 1,000 nm'],
+        answer: 1,
+        reveal: 'Abbe’s formula gives 266 / (2 × 0.9) ≈ 148 nm. A defect far smaller than that can still scatter enough light to be detected, but its shape cannot be imaged.',
+      },
+      {
+        prompt: 'The inspector flags 2,000 candidates on a wafer. Past reviews show 95 in 100 are harmless. You review 40 at random. How many real defects do you expect to see?',
+        options: ['About 38', 'About 2', 'None'],
+        answer: 1,
+        reveal: 'Five in 100 are real, so about 2 of the 40. Most candidates are what engineers call nuisance, which is why the share of nuisance matters as much as sensitivity.',
+      },
+    ],
+    worked: {
+      title: 'Turn a candidate count into a review plan',
+      steps: [
+        'The wafer shows 2,000 candidates, and the nuisance share is 95%, so about 100 are real.',
+        'A review tool that looks at 40 candidates per wafer sees about 2 real ones.',
+        'To see 20 real defects you would review about 400 candidates.',
+        'Cutting the nuisance share to 80% means 40 reviews show about 8 real defects, four times as much learning for the same review time.',
+      ],
+      result: 'Sensitivity finds candidates; the nuisance share decides how much review time it takes to learn anything from them.',
+    },
+    established: [
+      'Lateral resolution in optical imaging is d = λ/(2NA) by Abbe’s formula (Leica Microsystems).',
+      'KLA describes inspection and review tools as used to identify, locate, characterise, review and analyse defects, and says yields become more sensitive to defect size and density as design rules shrink.',
+    ],
+    illustrative: [
+      'The 266 nm wavelength, the 0.9 aperture, the 2,000 candidates and the 95% nuisance share are round numbers chosen for the arithmetic, not a specific tool’s figures.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Volcano monitoring has the same sorting job. Instruments record many small earthquakes, and observatories weigh them with gas and ground-swelling readings before they raise an alert, rather than acting on one count.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Every accelerator chip that trains or runs AI models passes inspection between its layers. See where inspection sits in the full chain of steps.',
+        href: '/knowledge/maps/semiconductor-manufacturing-process-map',
+        linkLabel: 'Semiconductor process map',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'A defect on the mask is copied onto every chip printed from it. See how masks are written.',
+        href: '/knowledge/equipment/electron-beam-mask-writer',
+        linkLabel: 'Electron-beam mask writer',
+      },
+    ],
+    sources: [
+      {
+        id: 'leica-resolution',
+        title: 'Microscope Resolution: Concepts, Factors and Calculation',
+        publisher: 'Leica Microsystems',
+        url: 'https://www.leica-microsystems.com/science-lab/microscope-resolution-concepts-factors-and-calculation/',
+        supports: 'Abbe’s lateral resolution formula d = λ/(2NA).',
+      },
+      {
+        id: 'kla-2024-10k',
+        title: 'Annual Report: Process Control and Yield Management',
+        publisher: 'KLA',
+        url: 'https://ir.kla.com/sec-filings/all-sec-filings/content/0000319201-24-000021/klac-20240630.htm',
+        supports: 'What inspection and review tools do, and why defect size and density matter more as features shrink.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/equipment/electron-beam-mask-writer',
+    question: 'Why does one error on a mask cost more than one error on a wafer?',
+    shortAnswer:
+      'A mask is the master pattern that a lithography scanner projects, shrunk four times, onto wafer after wafer. An error on one wafer stays on that wafer. An error on the mask is printed into every field of every wafer exposed with it. That is why masks are written with electron beams and inspected before use.',
+    predictions: [
+      {
+        prompt: 'A scanner shrinks the mask image four times onto the wafer. A line meant to be 40 nm wide on the wafer is how wide on the mask?',
+        options: ['10 nm', '40 nm', '160 nm'],
+        answer: 2,
+        reveal: '40 × 4 = 160 nm. The shrink makes the mask easier to write than the wafer feature, and it also shrinks small mask errors, but it does not remove them.',
+      },
+      {
+        prompt: 'A newer mask writer exposes 262,144 small beams at once. Does a more complicated, curvy pattern take it much longer to write?',
+        options: ['Yes, much longer', 'About the same time', 'It cannot write curves'],
+        answer: 1,
+        reveal: 'Its maker reports that throughput is independent of pattern complexity, because it exposes pixel by pixel. Older shaped-beam writers needed far more shots for complex patterns, and the most complex masks took more than 30 hours.',
+      },
+    ],
+    worked: {
+      title: 'Follow one mask error across the factory',
+      steps: [
+        'One full scanner field is 26 × 33 mm, which is 858 mm².',
+        'A 300 mm wafer has an area of about 70,700 mm², room for at most about 82 field-sized areas, and fewer whole fields because of the round edge.',
+        'If the mask is used on 1,000 wafers, a defect inside the field is printed tens of thousands of times.',
+        'The same defect caught on the mask before use costs one repair or one rewrite.',
+      ],
+      result: 'Mask writing and mask inspection carry so much weight because an error made once is copied everywhere the mask is used.',
+    },
+    established: [
+      'ASML’s TWINSCAN NXT:2050i uses 4X reduction projection optics, a 26 × 33 mm field and reaches production resolution down to 40 nm.',
+      'JEOL’s JBX-3200MVS uses a variable-shaped 50 kV electron beam for mask making.',
+      'IMS Nanofabrication’s MBMW-101 uses 262,144 beams in parallel, with throughput independent of pattern complexity; the paper reports conventional shaped-beam write times beyond 30 hours for the most complex masks.',
+    ],
+    illustrative: ['The 1,000 wafers per mask is a round number for the arithmetic; real mask lifetimes vary by product and layer.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'No volcano lesson matches this one directly. The nearest is the habit Mayon Volcano teaches throughout: check a source once, carefully, before trusting every copy of it.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'The chips that train and run AI models are printed from masks like these, one mask per patterned layer. See where mask making sits at the start of the chain.',
+        href: '/knowledge/maps/semiconductor-manufacturing-process-map',
+        linkLabel: 'Semiconductor process map',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Before a mask goes to the factory, it is inspected for the defects it would otherwise copy.',
+        href: '/knowledge/equipment/reticle-and-photomask-inspection-system',
+        linkLabel: 'Reticle and photomask inspection',
+      },
+    ],
+    sources: [
+      {
+        id: 'asml-nxt2050i',
+        title: 'TWINSCAN NXT:2050i',
+        publisher: 'ASML',
+        url: 'https://www.asml.com/products/duv-lithography-systems/twinscan-nxt2050i',
+        supports: 'The 4X reduction, the 26 × 33 mm field and the 40 nm production resolution.',
+      },
+      {
+        id: 'jeol-jbx-3200mv',
+        title: 'JBX-3200MVS Electron Beam Lithography System',
+        publisher: 'JEOL',
+        url: 'https://www.jeol.com/products/semiconductor/ebx/JBX-3200MV.php',
+        supports: 'A variable-shaped 50 kV electron beam used for mask making.',
+      },
+      {
+        id: 'ims-mbmw-101',
+        title: 'MBMW-101: World’s 1st High-Throughput Multi-Beam Mask Writer',
+        publisher: 'Klein and Platzgummer, Proc. SPIE 9985 (2016)',
+        url: 'https://www.ims.co.at/wp-content/uploads/2019/01/2016-10-17_BACUS-2016_IMS_MBMW-101_998505.pdf',
+        supports: 'The 262,144 beams, throughput independent of pattern complexity, and shaped-beam write times beyond 30 hours.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

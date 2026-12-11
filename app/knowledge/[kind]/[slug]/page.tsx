@@ -23,6 +23,9 @@ import {
   knowledgeSupplierPath,
 } from '@/lib/knowledge-process-profiles'
 import { getIntelligenceBriefSlugsForKnowledgeObject } from '@/lib/intelligence-knowledge-links'
+import { KnowledgeLessonBlock, lessonJsonLd } from '@/components/knowledge/KnowledgeLessonBlock'
+import { knowledgeLesson } from '@/lib/knowledge-lessons'
+import { searchClickMetadata } from '@/lib/search-click-pilot'
 
 type PageProps = { params: Promise<{ kind: string; slug: string }> }
 
@@ -35,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const article = getKnowledgeByRoute(kind, slug)
   if (!article) return {}
   const path = knowledgeArticlePath(article)
-  return {
+  return searchClickMetadata(path, {
     metadataBase: new URL(SITE_URL),
     title: `${article.title} | Maha Knowledge`,
     description: article.description,
@@ -50,7 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       modifiedTime: article.dateModified,
       images: [{ url: '/og-master.png', width: 1200, height: 630, alt: article.title }],
     },
-  }
+  })
 }
 
 // The two axes are styled differently on purpose. Provenance is a neutral
@@ -98,6 +101,7 @@ export default async function KnowledgeArticlePage({ params }: PageProps) {
     ...getIntelligenceBriefSlugsForKnowledgeObject(article.id),
   ])]
   const relatedBriefs = relatedBriefSlugs.map(getBriefBySlug).filter((brief) => brief !== undefined)
+  const lesson = knowledgeLesson(path)
   const processExpansion = getProcessExpansion(article.id)
   const suppliers = processExpansion?.supplierIds.map(getKnowledgeSupplier).filter((supplier) => supplier !== undefined) ?? []
   const jsonLd = {
@@ -148,6 +152,8 @@ export default async function KnowledgeArticlePage({ params }: PageProps) {
               <p className="font-mono text-[10px] uppercase tracking-widest text-cyan-300">Definition</p>
               <p className="mt-3 font-serif text-lg leading-8 text-zinc-200">{article.definition}</p>
             </section>
+
+            {lesson ? <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(lessonJsonLd(lesson, SITE_URL, article.title)).replace(/</g, '\\u003c') }} /><KnowledgeLessonBlock lesson={lesson} /></> : null}
 
             <section className="mt-12">
               <h2 className="text-2xl font-semibold text-white">Process position</h2>
