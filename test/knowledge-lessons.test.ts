@@ -214,4 +214,20 @@ test('worked figures in the lessons are right', () => {
   assert.equal((1000 / 10) ** 2, 10000)
   assert.equal((1000 / 2) ** 2, 250000)
   assert.equal(10000 / 625, 16)
+  // batch 17
+  {
+    const kT = 8.617333e-5 * 1273.15
+    const B = 386 * Math.exp(-0.78 / kT)
+    const BA = (1.63e8 * Math.exp(-2.05 / kT)) / 1.68
+    const A = B / BA
+    assert.equal(B.toFixed(2), '0.32')
+    assert.equal(BA.toFixed(2), '0.74')
+    assert.equal(A.toFixed(2), '0.42')
+    assert.equal(Math.round(((0.01 + A * 0.1) / B) * 60), 10)
+    assert.equal(Math.round(((0.04 + A * 0.2) / B) * 60), 24)
+    assert.equal(((1 + A) / B).toFixed(1), '4.5')
+    const Bd = 772 * Math.exp(-1.23 / kT)
+    const Ad = Bd / ((6.23e6 * Math.exp(-2.0 / kT)) / 1.68)
+    assert.equal(((0.01 + Ad * 0.1) / Bd).toFixed(1), '3.2')
+  }
 })

@@ -234,6 +234,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Die Bonders: How Precise Is Chip Placement?',
     description: 'Why shrinking connection pitch from 40 to 10 µm gives 16 times the links per mm², and why placement must be about one tenth of the pitch.',
   },
+  '/knowledge/processes/thermal-oxidation-diffusion-and-furnace-processing': {
+    title: 'Thermal Oxidation: How Long to Grow 100 nm of Oxide?',
+    description: 'The Deal–Grove model worked through: at 1000 °C steam grows 100 nm of oxide in about 10 minutes, dry oxygen in about 3 hours, and why growth slows.',
+  },
 }
 
 export function searchClickCopy(path: string) {

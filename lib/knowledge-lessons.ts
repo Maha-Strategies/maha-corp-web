@@ -3647,6 +3647,74 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/processes/thermal-oxidation-diffusion-and-furnace-processing',
+    question: 'How long does it take to grow 100 nm of oxide on silicon?',
+    shortAnswer:
+      'Heated silicon reacts with oxygen or steam to grow silicon dioxide. The Deal–Grove model predicts how thick it gets: growth is steady at first, then slows because the oxidant has to pass through the oxide already grown. At 1000 °C, steam grows 100 nm in about 10 minutes, while dry oxygen takes about 3 hours.',
+    predictions: [
+      {
+        prompt: 'At 1000 °C on bare silicon, how does steam compare with dry oxygen for growing 100 nm of oxide?',
+        options: ['About the same time', 'Steam is about 20 times faster', 'Dry oxygen is faster'],
+        answer: 1,
+        reveal: 'The model gives about 10 minutes in steam and about 3.2 hours in dry oxygen, roughly 19 times longer.',
+      },
+      {
+        prompt: 'Steam grows 100 nm in about 10 minutes. About how long does 200 nm take?',
+        options: ['About 20 minutes', 'About 24 minutes', 'About 40 minutes'],
+        answer: 1,
+        reveal: 'About 24 minutes. Growth is already slowing, and by 1 µm it takes about 4.5 hours, not 100 minutes.',
+      },
+    ],
+    worked: {
+      title: 'Steam at 1000 °C on (100) silicon',
+      steps: [
+        'Deal–Grove: x² + A·x = B·t for silicon with no starting oxide, where B is the parabolic and B/A the linear rate constant.',
+        'From the Arrhenius table at 1000 °C (kT ≈ 0.1097 eV): B ≈ 386 × e^(−0.78/0.1097) ≈ 0.32 µm² per hour, and B/A ≈ 1.63×10⁸ × e^(−2.05/0.1097) ÷ 1.68 ≈ 0.74 µm per hour, so A ≈ 0.42 µm.',
+        'For x = 0.1 µm: t = (0.01 + 0.042) ÷ 0.32 ≈ 0.17 h, about 10 minutes.',
+        'For x = 1 µm: t = (1 + 0.42) ÷ 0.32 ≈ 4.5 hours. Ten times the thickness takes about 27 times as long.',
+      ],
+      result: 'Thin oxides grow nearly in step with time; thick ones grow with roughly its square root, because the oxidant must cross the layer already there.',
+    },
+    established: [
+      'The Deal–Grove relation x₀² + A·x₀ = B(t + τ), with B the parabolic rate constant and B/A the linear rate constant, as given in the TU Wien dissertation.',
+      'Its Arrhenius table for (111) silicon at one atmosphere: dry O₂ B = 772 µm²/h × e^(−1.23 eV/kT), B/A = 6.23×10⁶ µm/h × e^(−2.00 eV/kT); steam B = 386 µm²/h × e^(−0.78 eV/kT), B/A = 1.63×10⁸ µm/h × e^(−2.05 eV/kT). For (100) silicon, divide the B/A prefactor by 1.68.',
+    ],
+    illustrative: [
+      'The times are computed from those constants for bare (100) silicon at 1000 °C with no starting oxide; real furnaces add ramp time, and very thin dry oxides can depart from the model.',
+      'The lava comparison is a loose analogy, not a calculation.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: the crust on a lava lake also thickens more slowly as it grows, because heat has to pass through the crust already formed.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Every chip in an AI server goes through furnace steps like this, and each step’s heat adds to what earlier layers have to survive. Ion implantation is one of the steps that shares that heat budget.',
+        href: '/knowledge/processes/ion-implantation-and-annealing',
+        linkLabel: 'Ion implantation',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Thin films can also be grown one atomic layer at a time.',
+        href: '/knowledge/suppliers/applied-materials',
+        linkLabel: 'Atomic layer deposition',
+      },
+    ],
+    sources: [
+      {
+        id: 'tuwien-hollauer-oxidation',
+        title: 'Modeling of Thermal Oxidation and Stress Effects, section 2 (Deal–Grove model)',
+        publisher: 'TU Wien, Institute for Microelectronics (Hollauer dissertation)',
+        url: 'https://www.iue.tuwien.ac.at/phd/hollauer/node16.html',
+        supports: 'The Deal–Grove relation, its linear and parabolic limits, and the Arrhenius rate constants for dry and wet oxidation, with the 1.68 factor for (100) silicon.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {
