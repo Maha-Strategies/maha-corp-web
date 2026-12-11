@@ -170,6 +170,18 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Direct-to-Silicon Cooling: Water Flow for a 1 kW Chip',
     description: 'How much water a 1,000 W chip needs (about 1.4 L a minute at a 10 °C rise), why flow doubles at 5 °C, and what TSMC showed at 2.6 kW.',
   },
+  '/knowledge/processes/final-test-burn-in-and-system-level-test': {
+    title: 'Burn-In: Why Chips Are Run Hot Before They Ship',
+    description: 'How the Arrhenius model lets 48 hours at 125 °C stand in for months of use, why early failures are screened out, and what final test checks.',
+  },
+  '/knowledge/concepts/yield-learning-and-statistical-process-control': {
+    title: 'Chip Yield and SPC: Why Big Dies Yield Worse',
+    description: 'Why a die expecting one defect is only 37% good, how two chiplets raise that to 61%, and why 3-sigma charts false-alarm every 371 points.',
+  },
+  '/knowledge/equipment/duv-immersion-lithography-scanner': {
+    title: 'Immersion Lithography: How Water Lets NA Pass 1.0',
+    description: 'Why water (index 1.44 at 193 nm) lets a scanner lens reach NA 1.35, how that turns 54 nm features into 40 nm, and where EUV takes over.',
+  },
 }
 
 export function searchClickCopy(path: string) {

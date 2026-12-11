@@ -2507,6 +2507,239 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/processes/final-test-burn-in-and-system-level-test',
+    question: 'Why are finished chips run hot before they ship?',
+    shortAnswer:
+      'Products fail most often early in their life, and that early failure rate falls quickly. Heat speeds up the chemistry behind most failures, so a short time hot stands in for a much longer time in normal use. Burn-in uses this to make weak parts fail in the factory. Final test and system-level test then check that the parts that survive actually work.',
+    predictions: [
+      {
+        prompt: 'NIST gives an example failure mechanism with an activation energy of 0.5 eV. How much faster does it run at 125 °C than at 25 °C?',
+        options: ['About 4 times', 'About 133 times', 'About 17,600 times'],
+        answer: 1,
+        reveal: 'The Arrhenius model gives a factor of about 133. An hour at 125 °C does roughly the damage of 133 hours at 25 °C, for that mechanism.',
+      },
+      {
+        prompt: 'Same two temperatures, but the mechanism has an activation energy of 1.0 eV. What is the factor now?',
+        options: ['About 266 times', 'About 17,600 times', 'About the same'],
+        answer: 1,
+        reveal: 'Doubling the energy squares the factor: 133 × 133 is about 17,600, the figure NIST gives. The answer depends heavily on which failure you are speeding up.',
+      },
+    ],
+    worked: {
+      title: 'What 48 hours of burn-in stands for',
+      steps: [
+        'Acceleration factor AF = exp[(ΔH ÷ k) × (1/T₁ − 1/T₂)], with k = 8.617 × 10⁻⁵ eV/K and temperatures in kelvin.',
+        'ΔH = 0.5 eV, T₁ = 298.16 K (25 °C), T₂ = 398.16 K (125 °C): the exponent is about 4.89, so AF ≈ 133.',
+        '48 hours at 125 °C ≈ 48 × 133 ≈ 6,370 hours at 25 °C.',
+        '6,370 hours is about 8.7 months of use, enough to push most weak parts through their early failures.',
+      ],
+      result: 'Heat turns months into days. How many months depends on the activation energy, which differs from one failure mechanism to the next.',
+    },
+    established: [
+      'NIST gives the Arrhenius acceleration factor as exp[(ΔH/k)(1/T₁ − 1/T₂)], with k = 8.617 × 10⁻⁵ eV/K, and factors of 133 for 0.5 eV and 17,597 for 1.0 eV between 25 °C and 125 °C.',
+      'NIST describes the start of the bathtub curve, the infant mortality period, as a high but rapidly decreasing failure rate.',
+      'Amkor lists 100% burn-in support, test during burn-in for AI, networking and computing products, and active thermal control for products up to 1,000 W in system-level test.',
+    ],
+    illustrative: [
+      'The 48-hour burn-in is a round number for the arithmetic, not a figure from a real product.',
+      'The months of use depend on the activation energy chosen; a different failure mechanism gives a different answer.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Heat speeds up chemistry on a volcano too. Hot water moving through rock changes it far faster than cold water would, which is why altered rock gathers around a volcano’s hot springs and vents.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI accelerators draw hundreds of watts, so the test equipment has to hold them at a set temperature while they run. Packaging and test companies build for that.',
+        href: '/knowledge/suppliers/amkor-technology',
+        linkLabel: 'Amkor Technology',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Test results feed back into the factory. See how yield is measured and kept under control.',
+        href: '/knowledge/concepts/yield-learning-and-statistical-process-control',
+        linkLabel: 'Yield and process control',
+      },
+    ],
+    sources: [
+      {
+        id: 'nist-arrhenius',
+        title: 'Arrhenius',
+        publisher: 'NIST/SEMATECH e-Handbook of Statistical Methods, 8.1.5.1',
+        url: 'https://www.itl.nist.gov/div898/handbook/apr/section1/apr151.htm',
+        supports: 'The acceleration factor formula, Boltzmann’s constant in eV/K, and the 133 and 17,597 examples.',
+      },
+      {
+        id: 'nist-bathtub',
+        title: 'What is the bathtub curve?',
+        publisher: 'NIST/SEMATECH e-Handbook of Statistical Methods, 8.1.2.4',
+        url: 'https://www.itl.nist.gov/div898/handbook/apr/section1/apr124.htm',
+        supports: 'The infant mortality period as a high but rapidly decreasing failure rate.',
+      },
+      {
+        id: 'amkor-test',
+        title: 'IC Semiconductor Test Services',
+        publisher: 'Amkor Technology',
+        url: 'https://amkor.com/test-services/',
+        supports: 'Burn-in support, test during burn-in, and thermal control up to 1,000 W in system-level test.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/concepts/yield-learning-and-statistical-process-control',
+    question: 'Why does a bigger chip yield so much worse?',
+    shortAnswer:
+      'Defects land on a wafer more or less at random, and one defect can ruin the chip it lands on. The chance that a chip escapes them all falls off exponentially with its area. That is one reason very large AI chips are increasingly split into smaller chiplets. The factory, meanwhile, watches its processes with control charts that flag readings far from normal.',
+    predictions: [
+      {
+        prompt: 'Defects land at random, and a chip’s area times the defect density equals 1, so it expects one defect. What share of chips are good?',
+        options: ['About 90%', 'About 37%', 'About 5%'],
+        answer: 1,
+        reveal: 'The Poisson model gives Y = e^(−1) ≈ 0.37. Expecting one defect does not mean every chip gets one: about 37% get none.',
+      },
+      {
+        prompt: 'A control chart flags any reading more than 3 standard deviations from the mean. When nothing is wrong, how often does it raise a false alarm?',
+        options: ['Never', 'About once every 371 readings', 'About once every 10 readings'],
+        answer: 1,
+        reveal: 'About 0.3% of normal readings fall outside 3 sigma, so a healthy process still gives a false alarm about once every 371 points.',
+      },
+    ],
+    worked: {
+      title: 'One big die or two chiplets',
+      steps: [
+        'Poisson yield: Y = e^(−AD), where A is chip area and D is defect density.',
+        'One large die with AD = 1: Y = e^(−1) ≈ 0.368, so about 37% of dies are good.',
+        'Split the same circuit into two chiplets, each with AD = 0.5: each yields e^(−0.5) ≈ 0.607.',
+        'Wafer sort lets only good chiplets go on, so about 61% of the silicon ends up in good parts instead of 37%.',
+        'Defects cluster in practice. With clustering (α = 0.5) the same AD = 1 gives (1 + 1/0.5)^(−0.5) ≈ 0.58, so the Poisson figure is pessimistic.',
+      ],
+      result: 'Yield falls exponentially with area. Smaller dies that are tested before assembly waste less silicon, which is part of why chiplets spread.',
+    },
+    established: [
+      'The KIT lecture on yield gives the Poisson model Y = e^(−Ad), with Ad = 1 giving 0.37 and called too pessimistic, and the clustered model Y = (1 + Ad/α)^(−α), with α = 0.5 giving 0.58.',
+      'NIST says that for a normal distribution about 0.3% of points fall outside 3 sigma, so a 3-sigma chart gives false alarms about every 371 points on average.',
+    ],
+    illustrative: [
+      'The two-chiplet split ignores the extra area and the joining steps that linking chiplets needs.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'An alarm set at three standard deviations from a volcano’s normal readings would still go off on about 3 quiet readings in 1,000. That is one reason an alarm is checked against other signals before anyone acts.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI packages put chiplets and memory stacks side by side, partly to keep each die small enough to yield well.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Sorting good dies from bad starts on the wafer.',
+        href: '/knowledge/processes/wafer-acceptance-test-and-wafer-sort',
+        linkLabel: 'Wafer sort',
+      },
+    ],
+    sources: [
+      {
+        id: 'kit-quality-models',
+        title: 'Testing Digital Systems I, Lecture 3: Quality Models and Yield Analysis',
+        publisher: 'Karlsruhe Institute of Technology (M. Tahoori)',
+        url: 'https://cdnc.itec.kit.edu/downloads/03_Quality_models_and_Yield_analysis.pdf',
+        supports: 'The Poisson and clustered yield models and their example values.',
+      },
+      {
+        id: 'nist-control-charts',
+        title: 'What are control charts?',
+        publisher: 'NIST/SEMATECH e-Handbook of Statistical Methods, 6.3.2',
+        url: 'https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm',
+        supports: 'The 0.3% outside 3 sigma and false alarms about every 371 points.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/equipment/duv-immersion-lithography-scanner',
+    question: 'How does a thin layer of water help a scanner print smaller?',
+    shortAnswer:
+      'A scanner prints finer patterns when its lens has a larger numerical aperture, and in air that number cannot go past 1. Water has a refractive index of 1.44 at the 193 nm wavelength these scanners use. Filling the gap between the last lens and the wafer with water lets the aperture go past 1, and ASML’s immersion scanners run at 1.35.',
+    predictions: [
+      {
+        prompt: 'In air, numerical aperture tops out near 1.0. Water at 193 nm has a refractive index of 1.44. What ceiling does water allow?',
+        options: ['About 1.0', 'About 1.44', 'About 2.9'],
+        answer: 1,
+        reveal: 'The ceiling rises to about the refractive index of the liquid, 1.44 for water. Real lenses stop a little short of it: ASML’s run at 1.35.',
+      },
+      {
+        prompt: 'With k1 = 0.28 and 193 nm light, a lens at NA 1.0 would print about 54 nm. What does NA 1.35 print?',
+        options: ['About 40 nm', 'About 54 nm', 'About 73 nm'],
+        answer: 0,
+        reveal: '0.28 × 193 ÷ 1.35 ≈ 40 nm, which matches the production resolution ASML gives for its NA 1.35 scanner.',
+      },
+    ],
+    worked: {
+      title: 'What the water buys',
+      steps: [
+        'Inside water the 193 nm light has a wavelength of 193 ÷ 1.44 ≈ 134 nm.',
+        'Rayleigh: CD = k1 × λ ÷ NA. At k1 = 0.28 and NA 1.0: 0.28 × 193 ÷ 1.0 ≈ 54 nm.',
+        'At NA 1.35: 0.28 × 193 ÷ 1.35 ≈ 40 nm.',
+        'Features shrink by a factor of 1.35, about 26% smaller, with the same light source.',
+      ],
+      result: 'Water lets the same 193 nm light print about a quarter smaller. Past that, the next step is much shorter light.',
+    },
+    established: [
+      'Researchers at the Rochester Institute of Technology give water’s refractive index at 193 nm as 1.44, and numerical apertures approaching 1.0 in air and 1.44 in water as feasible.',
+      'ASML’s TWINSCAN NXT:2050i uses a 1.35 NA, 193 nm projection lens, reaches production resolutions down to 40 nm (38 nm with dipole lighting), and processes 295 wafers per hour.',
+    ],
+    illustrative: [
+      'The k1 of 0.28 is carried over from the photolithography lesson, worked out from ASML’s figures.',
+      'The NA 1.0 lens is the ceiling in air, used here only for comparison.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Nothing on the volcano side lines up with this one. The Mayon Volcano app is where the mountain lessons live.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'When water is not enough, chipmakers switch to much shorter light for the finest layers of leading chips.',
+        href: '/knowledge/equipment/euv-and-high-na-euv-lithography-scanner',
+        linkLabel: 'EUV scanner',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'See the formula behind all of this, worked out with real scanner numbers.',
+        href: '/knowledge/processes/photolithography',
+        linkLabel: 'Photolithography',
+      },
+    ],
+    sources: [
+      {
+        id: 'rit-water-immersion',
+        title: 'Water Immersion Optical Lithography for the 45nm Node (SPIE 5040)',
+        publisher: 'B. W. Smith et al., Rochester Institute of Technology',
+        url: 'https://rit.edu/~w-lithography/research/immersion/SPIE_5040_58_immersion.pdf',
+        supports: 'Water’s refractive index of 1.44 at 193 nm and the NA limits in air and water.',
+      },
+      {
+        id: 'asml-nxt2050i',
+        title: 'TWINSCAN NXT:2050i',
+        publisher: 'ASML',
+        url: 'https://www.asml.com/products/duv-lithography-systems/twinscan-nxt2050i',
+        supports: 'The 1.35 NA, 193 nm lens, the 40 nm and 38 nm production resolutions and 295 wafers per hour.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {
