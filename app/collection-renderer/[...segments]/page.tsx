@@ -13,8 +13,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = '/' + (await params).segments.join('/')
   if (!isCollectionHub(path)) return {}
   const searchCopy = HUB_SEARCH_COPY[path]
-  if (searchCopy) return { title: searchCopy.title, description: searchCopy.description, alternates: { canonical: COLLECTION_ORIGIN + path }, openGraph: { title: searchCopy.title, description: searchCopy.description, url: COLLECTION_ORIGIN + path, type: 'article' } }
-  return { title: `${collectionLabel(path)} | Maha Strategies`, description: `Explore ${collectionLabel(path).toLowerCase()}, related topics, and published guides.`, alternates: { canonical: COLLECTION_ORIGIN + path } }
+  const title = searchCopy?.title ?? `${collectionLabel(path)} | Maha Strategies`
+  const description = searchCopy?.description ?? `Explore ${collectionLabel(path).toLowerCase()}, related topics, and published guides.`
+  const openGraph = searchCopy ? { openGraph: { title, description, url: COLLECTION_ORIGIN + path, type: 'article' as const } } : {}
+  return { title, description, alternates: { canonical: COLLECTION_ORIGIN + path }, ...openGraph }
 }
 export default async function CollectionPage({ params }: Props) {
   const path = '/' + (await params).segments.join('/')
