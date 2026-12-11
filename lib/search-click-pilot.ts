@@ -98,6 +98,22 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Period, Frequency, Amplitude and Phase, With Examples',
     description: 'What period, frequency, amplitude and phase mean, with worked examples from tides and daily cycles, and why removing a cycle reveals real change.',
   },
+  '/knowledge/mathematics/exponential-and-logarithmic-integrals': {
+    title: 'Exponential Integral E₁(x): Series and the Well Function',
+    description: 'What E₁(x) is, why it grows like −ln x near zero, a worked series for E₁(0.1), and how the same function gives drawdown around a pumped well.',
+  },
+  '/knowledge/mathematics/confluent-hypergeometric-functions': {
+    title: 'Kummer’s Function M(a, b, z), Explained With Examples',
+    description: 'One series that becomes e^z, erf and incomplete gamma as its two parameters change. Worked sum of M(1, 2, 1), when it ends, and where it fails.',
+  },
+  '/knowledge/mathematics/elliptic-integrals': {
+    title: 'Elliptic Integrals: Pendulum Period and Ellipse Perimeter',
+    description: 'Why a pendulum let go at 90° runs 18% slow, the exact perimeter of an ellipse, and how the arithmetic-geometric mean computes K in three steps.',
+  },
+  '/knowledge/mathematics/airy-functions': {
+    title: 'Airy Function Ai(x): Turning Points, Rainbows and Values',
+    description: 'What Ai(x) solves, why it oscillates on one side and fades on the other, Ai(0) from the gamma function, and Airy’s rainbow problem.',
+  },
 }
 
 export function searchClickCopy(path: string) {

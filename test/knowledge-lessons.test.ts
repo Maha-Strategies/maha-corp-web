@@ -82,4 +82,22 @@ test('worked figures in the lessons are right', () => {
   assert.equal((24 / 12.42).toFixed(2), '1.93')
   assert.equal((3 / 12) * 360, 90)
   assert.equal(2 * Math.sin((2 * Math.PI * 6) / 24), 2)
+  // batch 5
+  assert.equal((Math.exp(-5) / 5).toFixed(5), '0.00135')
+  assert.equal((-0.57722 + Math.log(10) + 0.1 - 0.0025 + 0.001 / 18).toFixed(4), '1.8229')
+  assert.equal((1 + 0.5 + 1 / 6 + 1 / 24 + 1 / 120).toFixed(5), '1.71667')
+  assert.equal((Math.E - 1).toFixed(5), '1.71828')
+  assert.equal(1 - 2 * 3 + 9 / 2, -0.5)
+  let a = 1
+  let g = Math.SQRT1_2
+  for (let i = 0; i < 3; i++) [a, g] = [(a + g) / 2, Math.sqrt(a * g)]
+  const K = Math.PI / (2 * a)
+  assert.equal(K.toFixed(5), '1.85407')
+  assert.equal(((2 * K) / Math.PI).toFixed(3), '1.180')
+  assert.equal(((Math.PI * 3) / 9.688).toFixed(2), '0.97')
+  const ai0 = 1 / (3 ** (2 / 3) * 1.35412)
+  const aip0 = -1 / (3 ** (1 / 3) * 2.67894)
+  assert.equal(ai0.toFixed(5), '0.35503')
+  assert.equal(aip0.toFixed(5), '-0.25882')
+  assert.equal((ai0 * (1 + 0.001 / 6) + aip0 * (0.1 + 0.0001 / 12)).toFixed(5), '0.32920')
 })

@@ -1124,6 +1124,314 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/mathematics/exponential-and-logarithmic-integrals',
+    question: 'What is the exponential integral E₁(x), and where does it turn up?',
+    shortAnswer:
+      'The exponential integral E₁(x) adds up e^(−t)/t from x out to infinity. It has no formula in elementary functions, it blows up like −ln x as x shrinks to zero, and it falls off like e^(−x)/x for large x. Hydrologists know it as the well function, which tells how far the water table drops around a pumped well.',
+    predictions: [
+      {
+        prompt: 'As x gets close to zero, what happens to E₁(x)?',
+        options: ['It levels off at 1', 'It grows without limit, about like −ln x', 'It falls to 0'],
+        answer: 1,
+        reveal:
+          'It grows without limit, but slowly. Near zero, E₁(x) ≈ −0.5772 − ln x + x, so E₁(0.01) ≈ 4.038. The 0.5772 is Euler’s constant, and the whole singular part sits in the logarithm.',
+      },
+      {
+        prompt: 'For large x, e^(−x)/x is a quick estimate of E₁(x). At x = 5, is it too high or too low?',
+        options: ['Too high', 'Exactly right', 'Too low'],
+        answer: 0,
+        reveal:
+          'Too high. e^(−5)/5 ≈ 0.00135, while E₁(5) ≈ 0.00115, so the shortcut is about 17% high at x = 5. It improves as x grows, because the next correction is a factor of about (1 − 1/x).',
+      },
+    ],
+    worked: {
+      title: 'Work out E₁(0.1) from its series',
+      steps: [
+        'Use E₁(x) = −0.57722 − ln x + x − x²/4 + x³/18 − …, the same series hydrologists use for the well function W(u).',
+        '−0.57722 − ln(0.1) = −0.57722 + 2.30259 = 1.72537.',
+        'Add x: 1.72537 + 0.1 = 1.82537.',
+        'Subtract x²/4 = 0.0025: 1.82287.',
+        'Add x³/18 ≈ 0.00006: 1.82292.',
+      ],
+      result: 'E₁(0.1) ≈ 1.8229. For small x the series settles in a few terms, so the hard part is only the logarithm.',
+    },
+    established: [
+      'E₁ is defined as the integral of e^(−t)/t from x to infinity, and E₁(x) = Ein(x) − ln x − γ, where γ is Euler’s constant (DLMF 6.2.1 and 6.2.4).',
+      'The Theis equation gives the drawdown around a pumped well as s = Q/(4πT) · W(u), with W(u) given by the series used above (Texas Water Development Board).',
+      'In the mathematics literature the well function W(u) is the exponential integral E₁(u) (Kumbhakar and Singh, 2023).',
+    ],
+    illustrative: ['The worked values are rounded to five decimal places.', 'E₁(5) and E₁(0.01) were checked with a standard numerical library.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Towns on volcanic slopes often draw water from wells in porous volcanic rock. The well function says how far the water level falls with distance and time, so one well’s pumping can be checked against its neighbours.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Data centres that cool with groundwater or ground loops face the same question: how far does one borehole affect the next? The exponential integral gives the first estimate before a site is drilled.',
+        href: '/knowledge/concepts/direct-to-silicon-liquid-cooling',
+        linkLabel: 'Direct-to-silicon liquid cooling',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'The exponential integral is a close relative of the incomplete gamma function. Both belong to one larger family of functions.',
+        href: '/knowledge/mathematics/confluent-hypergeometric-functions',
+        linkLabel: 'Confluent hypergeometric functions',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-6-2',
+        title: 'DLMF 6.2, Exponential and Logarithmic Integrals: Definitions',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/6.2',
+        supports: 'The definition of E₁ and its relation to the logarithm and Euler’s constant.',
+      },
+      {
+        id: 'twdb-theis',
+        title: 'Theis Equation: Drawdown vs Time',
+        publisher: 'Texas Water Development Board',
+        url: 'https://www.twdb.texas.gov/groundwater/models/analytical/index.asp',
+        supports: 'The Theis drawdown equation and the series for the well function W(u).',
+      },
+      {
+        id: 'kumbhakar-singh-2023',
+        title: 'Full-Range Approximation for the Theis Well Function Using Ramanujan’s Series and Bounds for the Exponential Integral',
+        publisher: 'Kumbhakar and Singh, arXiv 2303.16871',
+        url: 'https://arxiv.org/abs/2303.16871',
+        supports: 'That the well function W(u) is the exponential integral E₁(u).',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/confluent-hypergeometric-functions',
+    question: 'What is the confluent hypergeometric function M(a, b, z)?',
+    shortAnswer:
+      'M(a, b, z), also called Kummer’s function, is one power series with two dials, a and b. Turn the dials and it becomes the exponential function, the error function, the incomplete gamma function or a Bessel function. Learn this one series and many special functions become cases of it.',
+    predictions: [
+      {
+        prompt: 'The series is M(a, b, z) = 1 + (a/b) z + (a(a+1))/(b(b+1)) · z²/2! + … What is M(1, 1, z)?',
+        options: ['1', 'e^z', 'z'],
+        answer: 1,
+        reveal: 'With a = b every ratio is 1, leaving 1 + z + z²/2! + z³/3! + …, which is e^z. DLMF lists it as 13.6.1, the first special case.',
+      },
+      {
+        prompt: 'If a = −2, what happens to the series M(−2, 1, z)?',
+        options: ['It never ends', 'It stops after the z² term', 'It is undefined'],
+        answer: 1,
+        reveal:
+          'The factor (a + 2) is zero from the z³ term on, so every later term vanishes. M(−2, 1, z) = 1 − 2z + z²/2, a quadratic. When a is zero or a negative whole number, the series ends and M is a polynomial.',
+      },
+    ],
+    worked: {
+      title: 'Sum M(1, 2, 1) by hand',
+      steps: [
+        'With a = 1 and b = 2, each coefficient (1)ₙ/(2)ₙ is n!/(n + 1)! = 1/(n + 1).',
+        'So M(1, 2, z) = 1 + z/2! + z²/3! + z³/4! + …',
+        'At z = 1: 1 + 0.5 + 0.16667 + 0.04167 + 0.00833 ≈ 1.71667 after five terms.',
+        'The exact sum is (e¹ − 1)/1 ≈ 1.71828.',
+      ],
+      result: 'M(1, 2, 1) = e − 1 ≈ 1.71828, and five terms already get within 0.1%.',
+    },
+    established: [
+      'M(a, b, z) is defined by Kummer’s series, which converges for every complex z but does not exist when b is zero or a negative whole number (DLMF 13.2.2).',
+      'Special cases include M(a, a, z) = e^z (13.6.1), the incomplete gamma function through M(a, a + 1, −z) (13.6.5) and the error function through M(1/2, 3/2, −z²) (13.6.7).',
+    ],
+    illustrative: ['The worked sum is rounded to five decimal places.', 'The link to the incomplete gamma lesson repeats that lesson’s figure, P(2, 3) ≈ 0.801, which also follows from 13.6.5.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'The chance of a set number of eruptions in a stretch of time, from the incomplete gamma lesson, is this same function with a and b set one apart. The waiting-time answer of 0.801 for P(2, 3) comes out of M(2, 3, −3).',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Scientific code calls this function through library routines such as hyp1f1. A good check of any such routine is to feed it parameters near the values where the series fails, b close to 0 or −1, and confirm it warns rather than returning a confident wrong number.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Some quantities have no series this tidy. The length of an ellipse needs a new kind of integral.',
+        href: '/knowledge/mathematics/elliptic-integrals',
+        linkLabel: 'Elliptic integrals',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-13-2',
+        title: 'DLMF 13.2, Confluent Hypergeometric Functions: Definitions and Basic Properties',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/13.2',
+        supports: 'Kummer’s series, where it converges and the values of b where it fails.',
+      },
+      {
+        id: 'dlmf-13-6',
+        title: 'DLMF 13.6, Confluent Hypergeometric Functions: Relations to Other Functions',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/13.6',
+        supports: 'The special cases: the exponential, incomplete gamma and error functions.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/elliptic-integrals',
+    question: 'What are elliptic integrals, and why does a pendulum need one?',
+    shortAnswer:
+      'Elliptic integrals are integrals that no elementary formula can finish. The complete ones, K(k) and E(k), give the exact period of a pendulum that swings wide and the exact perimeter of an ellipse. They can be worked out very fast with the arithmetic-geometric mean.',
+    predictions: [
+      {
+        prompt: 'A pendulum is let go from 90°, level with its pivot. Compared with the small-swing formula 2π√(L/g), its period is:',
+        options: ['The same', 'About 18% longer', 'About twice as long'],
+        answer: 1,
+        reveal:
+          'About 18% longer. The exact period is 4√(L/g) · K(k) with k = sin(45°) ≈ 0.7071, and K(0.7071) ≈ 1.8541. The ratio to the small-swing formula is 2K/π ≈ 1.180.',
+      },
+      {
+        prompt: 'An ellipse has semi-axes 2 and 1. Is its perimeter π × (2 + 1) ≈ 9.42?',
+        options: ['Yes, exactly', 'No, it is a little more, about 9.69', 'No, it is 12'],
+        answer: 1,
+        reveal:
+          'The perimeter is 4a · E(k) with k² = 1 − b²/a² = 0.75, which gives 4 × 2 × 1.2111 ≈ 9.688. The simple average-radius guess is about 3% short.',
+      },
+    ],
+    worked: {
+      title: 'Compute K(0.7071) with the arithmetic-geometric mean',
+      steps: [
+        'Start with a = 1 and g = √(1 − k²) = 0.70711.',
+        'Step 1: a = (1 + 0.70711)/2 = 0.85355, g = √(1 × 0.70711) = 0.84090.',
+        'Step 2: a = 0.84723, g = √(0.85355 × 0.84090) = 0.84720.',
+        'Step 3: both agree at 0.847213. This is the mean M.',
+        'K = π / (2M) = 3.14159 / 1.69443 ≈ 1.85407.',
+      ],
+      result: 'Three steps give K to six figures, because each step roughly doubles the number of correct digits.',
+    },
+    established: [
+      'K(k) = π / (2M(1, √(1 − k²))), and the arithmetic-geometric mean converges quadratically (DLMF 19.8.5 and 19.8.1).',
+      'The perimeter of an ellipse with semi-axes a > b is 4a E(k) with k² = 1 − b²/a² (DLMF 19.9.9).',
+      'A pendulum released from angle α has period 4K(sin(α/2)) in units where √(L/g) = 1 (DLMF 22.19).',
+    ],
+    illustrative: ['The worked values are rounded. K and E were checked with a standard numerical library.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Early seismometers on volcanoes were pendulums. Because the period grows with the swing, an instrument only keeps a steady period while its swings stay small, which is why designers kept them tiny.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'The arithmetic-geometric mean is a lesson in picking the right algorithm. A plain series for K needs dozens of terms near k = 1, while the mean needs a handful. In large simulations that choice changes the compute bill, not just the answer.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'The Airy function describes what happens where a wave turns back, and its starting values come from the gamma function.',
+        href: '/knowledge/mathematics/airy-functions',
+        linkLabel: 'Airy functions',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-19-8',
+        title: 'DLMF 19.8, Elliptic Integrals: Quadratic Transformations',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/19.8',
+        supports: 'The arithmetic-geometric mean formula for K and its quadratic convergence.',
+      },
+      {
+        id: 'dlmf-19-9',
+        title: 'DLMF 19.9, Elliptic Integrals: Inequalities',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/19.9',
+        supports: 'The perimeter of an ellipse, equation 19.9.9.',
+      },
+      {
+        id: 'dlmf-22-19',
+        title: 'DLMF 22.19, Jacobian Elliptic Functions: Physical Applications',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/22.19',
+        supports: 'The period of a pendulum of finite swing in terms of K.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/airy-functions',
+    question: 'What is the Airy function, and what does it describe?',
+    shortAnswer:
+      'The Airy function Ai(x) solves w″ = x w. On one side of zero it oscillates and on the other it fades away, so it describes what happens where a wave turns back: the faint bands inside a rainbow, and a quantum particle in a steady field. George Airy introduced it to explain the rainbow.',
+    predictions: [
+      {
+        prompt: 'For large positive x, what does Ai(x) do?',
+        options: ['Keeps oscillating', 'Fades towards zero', 'Grows quickly'],
+        answer: 1,
+        reveal:
+          'It fades towards zero very fast. Its partner Bi(x) is the one that grows. That split is why a computer can get one of them right and lose the other to rounding.',
+      },
+      {
+        prompt: 'For negative x, Ai(x) oscillates. As x goes further below zero, do the waves get longer or shorter?',
+        options: ['Longer', 'Shorter', 'They stay the same'],
+        answer: 1,
+        reveal: 'Shorter. Near x the local wavelength is about 2π/√|x|, so the farther from the turning point, the tighter the waves, like the bands just inside a rainbow’s bright arc.',
+      },
+    ],
+    worked: {
+      title: 'Get Ai(0) and Ai(0.1) from the gamma function',
+      steps: [
+        'Ai(0) = 1 / (3^(2/3) · Γ(2/3)) = 1 / (2.08008 × 1.35412) ≈ 0.35503.',
+        'Ai′(0) = −1 / (3^(1/3) · Γ(1/3)) = −1 / (1.44225 × 2.67894) ≈ −0.25882.',
+        'Near zero, Ai(x) ≈ Ai(0)(1 + x³/6) + Ai′(0)(x + x⁴/12).',
+        'At x = 0.1: 0.35503 × 1.00017 − 0.25882 × 0.10001 ≈ 0.35509 − 0.02588.',
+      ],
+      result: 'Ai(0.1) ≈ 0.32920. The starting values come straight from the gamma function lesson.',
+    },
+    established: [
+      'Ai solves w″ = z w, all its solutions are entire, and Ai(0) and Ai′(0) are given in terms of Γ(2/3) and Γ(1/3) (DLMF 9.2.1 and 9.2.3 to 9.2.6).',
+      'The rainbow’s scattering amplitude is written with Ai, following Airy’s original analysis, and the exact quantum solution for a particle in a uniform field uses Ai (DLMF 9.16).',
+    ],
+    illustrative: ['The worked values are rounded to five decimal places and were checked with a standard numerical library.', 'The wavelength rule of thumb is an approximation that improves away from zero.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'After rain over the slopes, look just inside a rainbow’s bright arc for faint extra bands. Simple ray optics cannot explain them. The Airy function can, and that is the problem Airy solved.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'A particle in a steady field is the textbook case whose exact solution is Ai. Chip designers meet the same idea when a strong electric field holds electrons against a surface inside a transistor.',
+        href: '/knowledge/maps/semiconductor-manufacturing-process-map',
+        linkLabel: 'Semiconductor manufacturing map',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Airy functions are close cousins of Bessel functions, which describe vibrating drums and waves in pipes.',
+        href: '/knowledge/mathematics/bessel-functions',
+        linkLabel: 'Bessel functions',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-9-2',
+        title: 'DLMF 9.2, Airy Functions: Differential Equation',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/9.2',
+        supports: 'The equation, its standard solutions and their values at zero.',
+      },
+      {
+        id: 'dlmf-9-16',
+        title: 'DLMF 9.16, Airy Functions: Physical Applications',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/9.16',
+        supports: 'The rainbow and the quantum particle in a uniform field.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {
