@@ -1432,6 +1432,314 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/mathematics/hypergeometric-function',
+    question: 'What is the hypergeometric function ₂F₁(a, b; c; z)?',
+    shortAnswer:
+      'The Gauss hypergeometric function ₂F₁(a, b; c; z) is a power series with three dials. It converges inside |z| < 1, and with the right settings it becomes a logarithm, an arcsine, a Legendre function or an elliptic integral. Most of the special functions in this course are cases of it or of its confluent cousin.',
+    predictions: [
+      {
+        prompt: 'For which values of z does the plain series for ₂F₁ converge, in general?',
+        options: ['Every z', 'Only where |z| < 1', 'Only for positive z'],
+        answer: 1,
+        reveal: 'Inside the unit circle. Beyond it the function still exists, but you reach it by transforming z, not by summing the series.',
+      },
+      {
+        prompt: 'With a = 1, b = 1 and c = 2, the series is 1 + z/2 + z²/3 + z³/4 + … Which familiar function is that?',
+        options: ['e^z', '−ln(1 − z)/z', '1/(1 − z)'],
+        answer: 1,
+        reveal: 'Multiply by z and you get z + z²/2 + z³/3 + …, the series for −ln(1 − z). So ₂F₁(1, 1; 2; z) = −ln(1 − z)/z, which is DLMF 15.4.1.',
+      },
+    ],
+    worked: {
+      title: 'Sum ₂F₁(1, 1; 2; 0.5) and watch how slowly it settles',
+      steps: [
+        'The terms are 0.5ⁿ/(n + 1): 1, 0.25, 0.08333, 0.03125, 0.0125, 0.00521, …',
+        'After 4 terms: 1.36458. After 6 terms: 1.38229. After 8 terms: 1.38550.',
+        'The exact value is −ln(0.5)/0.5 = 2 ln 2 ≈ 1.38629.',
+      ],
+      result: 'Eight terms still miss in the fourth digit at z = 0.5, and it gets worse towards z = 1. That is why good software transforms z before it sums anything.',
+    },
+    established: [
+      '₂F₁ is defined by Gauss’s series, which converges for |z| < 1, and ₂F₁(1, 1; 2; z) = −z⁻¹ ln(1 − z) (DLMF 15.2 and 15.4.1).',
+      'At z = 1 the series has a closed value in gamma functions, Gauss’s sum, when c − a − b is positive (DLMF 15.4).',
+    ],
+    illustrative: ['The partial sums are rounded to five decimal places.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'This function sits at the top of the family tree for the course. The bell curve behind measurement error, the eruption-count probabilities and the wave shapes in the Airy and Bessel lessons all sit inside it or its confluent cousin.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'The slow sum above is a small version of a common failure. Code that sums a series where it converges slowly burns compute and still returns a poor number. The fix is to change the problem first, as libraries do here with DLMF’s transformations.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Legendre polynomials are a special case of this function, and they describe gravity around a buried mass.',
+        href: '/knowledge/mathematics/legendre-functions',
+        linkLabel: 'Legendre functions',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-15-2',
+        title: 'DLMF 15.2, Hypergeometric Function: Definitions and Analytical Properties',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/15.2',
+        supports: 'Gauss’s series and where it converges.',
+      },
+      {
+        id: 'dlmf-15-4',
+        title: 'DLMF 15.4, Hypergeometric Function: Special Cases',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/15.4',
+        supports: 'The logarithm case 15.4.1 and Gauss’s sum at z = 1.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/bessel-functions',
+    question: 'What are Bessel functions, and where do they come from?',
+    shortAnswer:
+      'Bessel functions are the waves of round things. They solve the equation you get when a wave or heat problem has circular symmetry, so they describe a vibrating round plate, sound in a pipe and light in an optical fibre. J₀(x) looks like a cosine whose swings shrink as x grows.',
+    predictions: [
+      {
+        prompt: 'J₀(x) wiggles like a cosine. As x grows, what happens to the height of its swings?',
+        options: ['It stays the same', 'It shrinks, roughly like 1/√x', 'It grows'],
+        answer: 1,
+        reveal: 'It shrinks. For large x, J₀(x) ≈ √(2/(πx)) · cos(x − π/4). The energy of a circular wave spreads over a growing ring, so its height falls.',
+      },
+      {
+        prompt: 'J₀ first crosses zero at about x = 2.405. Make a round membrane twice as wide, with the same tension. Its lowest note is:',
+        options: ['Twice as high', 'Half the frequency, an octave lower', 'Unchanged'],
+        answer: 1,
+        reveal: 'The edge must sit at a zero of J₀, so the wave number is 2.405 divided by the radius. Double the radius and the frequency halves, which is one octave down.',
+      },
+    ],
+    worked: {
+      title: 'Work out J₀(1) from its series',
+      steps: [
+        'J₀(x) = 1 − (x/2)² + (x/2)⁴/(2!)² − (x/2)⁶/(3!)² + …',
+        'At x = 1: 1 − 0.25 = 0.75.',
+        'Add (0.5)⁴/(2!)² = 0.0625/4 = 0.015625: 0.765625.',
+        'Subtract (0.5)⁶/36 ≈ 0.000434: 0.765191.',
+        'Add (0.5)⁸/576 ≈ 0.0000068: 0.765198.',
+      ],
+      result: 'J₀(1) ≈ 0.76520. Near zero the series settles quickly; for large x, the shrinking-cosine form above is the better tool.',
+    },
+    established: [
+      'Bessel’s equation and the series for J_ν are given in DLMF 10.2, and the first zero of J₀ is 2.40483 (DLMF 10.21).',
+      'Bessel functions are central to the analysis of microwave and optical transmission in waveguides, including fibre, and to the oscillations of a circular plate (DLMF 10.73).',
+    ],
+    illustrative: [
+      'The worked values are rounded and were checked with a standard numerical library.',
+      'The membrane prediction uses the ideal drumhead model; real drums add stiffness and air loading.',
+      'The crater lake example uses the classic model of standing waves in a round, flat-bottomed basin.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A round crater lake can slosh back and forth in slow standing waves. In the simple model of a circular basin, the shape of each sloshing pattern is a Bessel function, and its period follows from the lake’s size and depth.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Racks in a data centre talk over optical fibre. The way light fills a fibre’s round core is described by Bessel functions, which is how designers choose a core size that carries one clean mode over long links.',
+        href: '/knowledge/maps/semiconductor-manufacturing-process-map',
+        linkLabel: 'Semiconductor manufacturing map',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Bessel functions handle circles. For spheres, such as the Earth, you need Legendre functions.',
+        href: '/knowledge/mathematics/legendre-functions',
+        linkLabel: 'Legendre functions',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-10-2',
+        title: 'DLMF 10.2, Bessel and Hankel Functions: Definitions',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/10.2',
+        supports: 'Bessel’s equation and the series for J.',
+      },
+      {
+        id: 'dlmf-10-21',
+        title: 'DLMF 10.21, Bessel Functions: Zeros',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/10.21',
+        supports: 'The zeros of J₀, the first being 2.40483.',
+      },
+      {
+        id: 'dlmf-10-73',
+        title: 'DLMF 10.73, Bessel Functions: Physical Applications',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/10.73',
+        supports: 'Uses in waveguides and optical fibre, and the oscillations of a circular plate.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/legendre-functions',
+    question: 'What are Legendre polynomials, and why do they matter?',
+    shortAnswer:
+      'Legendre polynomials P₀, P₁, P₂, … are a family of polynomials on −1 to 1 that do not overlap with each other. They describe how gravity or electric pull changes with direction around a mass, they pick the best sample points for numerical integration, and one kind of neural network uses them to remember a sliding window of time.',
+    predictions: [
+      {
+        prompt: 'P₂(x) = (3x² − 1)/2. What is P₂(1), and what do you expect Pₙ(1) to be for any n?',
+        options: ['0 for every n', '1 for every n', 'n for every n'],
+        answer: 1,
+        reveal: 'P₂(1) = (3 − 1)/2 = 1, and every Legendre polynomial equals 1 at x = 1. That is the standard way they are scaled.',
+      },
+      {
+        prompt: 'With only two sample points, you can integrate any cubic from −1 to 1 exactly, if you pick the points well. Where do they go?',
+        options: ['At ±0.5', 'At ±0.577, the zeros of P₂', 'At ±1'],
+        answer: 1,
+        reveal:
+          'At ±1/√3 ≈ ±0.577, where P₂ is zero, each with weight 1. Try x²: 2 × (1/3) = 2/3, the exact integral. This is Gauss–Legendre quadrature, and n points handle polynomials up to degree 2n − 1.',
+      },
+    ],
+    worked: {
+      title: 'Get P₃(0.5) from the three-term rule',
+      steps: [
+        'Use (n + 1) Pₙ₊₁(x) = (2n + 1) x Pₙ(x) − n Pₙ₋₁(x), starting from P₀ = 1 and P₁ = x.',
+        'At x = 0.5: P₀ = 1 and P₁ = 0.5.',
+        'n = 1: 2 P₂ = 3 × 0.5 × 0.5 − 1, so P₂ = −0.125.',
+        'n = 2: 3 P₃ = 5 × 0.5 × (−0.125) − 2 × 0.5 = −1.3125, so P₃ = −0.4375.',
+        'Check with the formula P₃(x) = (5x³ − 3x)/2 = (0.625 − 1.5)/2 = −0.4375.',
+      ],
+      result: 'P₃(0.5) = −0.4375. The rule needs no powers of x, which keeps it stable when n is large.',
+    },
+    established: [
+      'Pₙ(1) = 1, the three-term recurrence, and the generating function (1 − 2xz + z²)^(−1/2) = Σ Pₙ(x) zⁿ are standard (DLMF 18.6, 18.9 and 18.12.11).',
+      'Gauss quadrature places its points at the zeros of the orthogonal polynomial; for the Legendre case those are the zeros of Pₙ (DLMF 3.5).',
+      'Legendre Memory Units use Legendre polynomials to represent a sliding window of past input, and outperformed equally sized LSTMs on the tasks reported (Voelker, Kajić and Eliasmith, NeurIPS 2019).',
+    ],
+    illustrative: ['The buried-mass example is a geometry explanation, not a survey result.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Gravity surveys on volcanoes look for small changes as magma moves underground. The generating function above is exactly how the pull of a buried mass is split into parts by direction, which is why a gravity reading depends on where you stand as well as how deep the mass is.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Legendre Memory Units are a recurrent network that keeps a running summary of recent input as Legendre coefficients. The paper reports faster training and much larger memory capacity than LSTMs of the same size.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'The Riemann zeta function adds up powers of whole numbers, and it hides a surprise about π.',
+        href: '/knowledge/mathematics/riemann-zeta-function',
+        linkLabel: 'Riemann zeta function',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-18-12',
+        title: 'DLMF 18.12, Orthogonal Polynomials: Generating Functions',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/18.12',
+        supports: 'The Legendre generating function, equation 18.12.11.',
+      },
+      {
+        id: 'dlmf-3-5',
+        title: 'DLMF 3.5, Quadrature',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/3.5',
+        supports: 'Gauss quadrature and its use of orthogonal-polynomial zeros.',
+      },
+      {
+        id: 'voelker-2019-lmu',
+        title: 'Legendre Memory Units: Continuous-Time Representation in Recurrent Neural Networks',
+        publisher: 'Voelker, Kajić and Eliasmith, NeurIPS 2019',
+        url: 'https://papers.nips.cc/paper/2019/hash/952285b9b7e7a1be5aa7849f32ffff05-Abstract.html',
+        supports: 'How LMUs use Legendre polynomials and the results they report.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/riemann-zeta-function',
+    question: 'What is the Riemann zeta function, and why is ζ(2) = π²/6?',
+    shortAnswer:
+      'The Riemann zeta function ζ(s) adds 1 + 1/2ˢ + 1/3ˢ + … For s = 2 the total is π²/6 ≈ 1.645, a result Euler found in the 1730s. For s = 1 the sum never settles. Extended to complex s, zeta carries a famous open question about how prime numbers are spread out.',
+    predictions: [
+      {
+        prompt: 'What does 1 + 1/2 + 1/3 + 1/4 + … add up to?',
+        options: ['About 2', 'About 3', 'It grows without limit'],
+        answer: 2,
+        reveal: 'It grows without limit, but very slowly: the first 100 terms give only about 5.19. That is ζ(1), the one place where zeta has a pole.',
+      },
+      {
+        prompt: 'Now square each denominator: 1 + 1/4 + 1/9 + 1/16 + … What is the total?',
+        options: ['About 1.64', 'Exactly 2', 'It grows without limit'],
+        answer: 0,
+        reveal: 'About 1.6449, which is π²/6. A circle constant turning up in a sum of whole numbers is the surprise that made Euler famous.',
+      },
+    ],
+    worked: {
+      title: 'Get ζ(2) to five figures from five terms',
+      steps: [
+        'Add the first five terms: 1 + 0.25 + 0.11111 + 0.0625 + 0.04 = 1.46361.',
+        'The rest of the sum, from 6 on, is about 1/N − 1/(2N²) + 1/(6N³) with N = 5.',
+        'That is 0.2 − 0.02 + 0.00133 = 0.18133.',
+        'Total: 1.46361 + 0.18133 = 1.64494.',
+      ],
+      result: 'π²/6 = 1.64493. Five terms plus a tail estimate do what thousands of terms alone would need.',
+    },
+    established: [
+      'ζ(s) is defined by the series Σ n⁻ˢ for Re s > 1 and has a single pole at s = 1 (DLMF 25.2).',
+      'ζ(2) = π²/6 (DLMF 25.6).',
+    ],
+    illustrative: [
+      'The tail estimate is the start of the Euler–Maclaurin formula, used here without proof.',
+      'The worked values are rounded to five decimal places.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'No volcano lesson needs the zeta function, and this page does not pretend one does. The tail trick in the worked example, estimating what is left instead of adding it all, is still a useful habit with any long run of readings.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'The prime numbers that zeta describes are the raw material of public-key cryptography, which signs the payments that AI agents make. The modular arithmetic lesson shows the arithmetic those signatures run on.',
+        href: '/knowledge/mathematics/modular-arithmetic',
+        linkLabel: 'Modular arithmetic',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Go back to where the course began: the gamma function, which zeta is tied to by Riemann’s functional equation.',
+        href: '/knowledge/mathematics/gamma-function',
+        linkLabel: 'Gamma function',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-25-2',
+        title: 'DLMF 25.2, Riemann Zeta Function: Definition and Expansions',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/25.2',
+        supports: 'The series definition and the pole at s = 1.',
+      },
+      {
+        id: 'dlmf-25-6',
+        title: 'DLMF 25.6, Riemann Zeta Function: Integer Arguments',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/25.6',
+        supports: 'The value ζ(2) = π²/6.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

@@ -100,4 +100,21 @@ test('worked figures in the lessons are right', () => {
   assert.equal(ai0.toFixed(5), '0.35503')
   assert.equal(aip0.toFixed(5), '-0.25882')
   assert.equal((ai0 * (1 + 0.001 / 6) + aip0 * (0.1 + 0.0001 / 12)).toFixed(5), '0.32920')
+  // batch 6
+  let f = 0
+  for (let n = 0; n < 8; n++) f += 0.5 ** n / (n + 1)
+  assert.equal(f.toFixed(5), '1.38550')
+  assert.equal((2 * Math.LN2).toFixed(5), '1.38629')
+  const j0 = 1 - 0.25 + 0.0625 / 4 - 0.5 ** 6 / 36 + 0.5 ** 8 / 576
+  assert.equal(j0.toFixed(5), '0.76520')
+  const p2 = (3 * 0.5 * 0.5 - 1) / 2
+  assert.equal(p2, -0.125)
+  assert.equal((5 * 0.5 * p2 - 2 * 0.5) / 3, -0.4375)
+  assert.equal((2 * (1 / Math.sqrt(3)) ** 2).toFixed(10), (2 / 3).toFixed(10))
+  const s5 = 1 + 1 / 4 + 1 / 9 + 1 / 16 + 1 / 25
+  assert.equal(s5.toFixed(5), '1.46361')
+  assert.equal((s5 + 0.2 - 0.02 + 1 / 750).toFixed(4), ((Math.PI ** 2) / 6).toFixed(4))
+  let h = 0
+  for (let n = 1; n <= 100; n++) h += 1 / n
+  assert.equal(h.toFixed(2), '5.19')
 })

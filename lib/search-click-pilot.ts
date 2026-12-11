@@ -114,6 +114,22 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Airy Function Ai(x): Turning Points, Rainbows and Values',
     description: 'What Ai(x) solves, why it oscillates on one side and fades on the other, Ai(0) from the gamma function, and Airy’s rainbow problem.',
   },
+  '/knowledge/mathematics/hypergeometric-function': {
+    title: 'Hypergeometric Function ₂F₁: Series, Special Cases, Examples',
+    description: 'What ₂F₁(a, b; c; z) is, where its series converges, why ₂F₁(1, 1; 2; z) is a logarithm, and a worked sum that shows why software transforms z first.',
+  },
+  '/knowledge/mathematics/bessel-functions': {
+    title: 'Bessel Functions J₀ and Jₙ: Meaning, Zeros and Uses',
+    description: 'Bessel functions are the waves of round things: drums, pipes and optical fibre. Why J₀ shrinks like a fading cosine, its first zero 2.405, and J₀(1) by hand.',
+  },
+  '/knowledge/mathematics/legendre-functions': {
+    title: 'Legendre Polynomials: Recurrence, Quadrature and Uses',
+    description: 'What Legendre polynomials are, P₃(0.5) from the three-term rule, why two points at ±0.577 integrate any cubic, and where gravity and neural networks use them.',
+  },
+  '/knowledge/mathematics/riemann-zeta-function': {
+    title: 'Riemann Zeta Function: Why ζ(2) = π²/6, With Examples',
+    description: 'What ζ(s) adds up, why 1 + 1/2 + 1/3 + … never settles, and how five terms plus a tail estimate give ζ(2) = π²/6 to five figures.',
+  },
 }
 
 export function searchClickCopy(path: string) {
