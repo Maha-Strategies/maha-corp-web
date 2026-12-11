@@ -2740,6 +2740,140 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/concepts/cleanrooms-fab-utilities-and-contamination-control',
+    question: 'How clean is the air where chips are made?',
+    shortAnswer:
+      'A speck of dust on a wafer can ruin the chip under it, so fabs build rooms where the air is counted, not just filtered. ISO 14644-1 sorts cleanrooms into classes by how many particles of each size a cubic metre of air may hold. Each class step is ten times stricter than the one before, and the cleanest classes hold so few particles that measuring them takes large air samples.',
+    predictions: [
+      {
+        prompt: 'At particles of 0.5 μm and up, ISO class 5 allows 3,520 per cubic metre. How many does ISO class 8 allow?',
+        options: ['About 7,000', 'About 35,000', 'About 3.5 million'],
+        answer: 2,
+        reveal: 'ISO 8 allows 3,520,000. Three class steps means 10 × 10 × 10, so class 8 air may hold 1,000 times as many particles as class 5.',
+      },
+      {
+        prompt: 'To check a room you want to count about 20 particles. At the ISO 3 limit of 35 per cubic metre, how much air must you sample?',
+        options: ['About half a litre', 'About 6 litres', 'About 570 litres'],
+        answer: 2,
+        reveal: '20 ÷ 35 ≈ 0.57 cubic metres, about 570 litres. That is why the standard notes that ISO 3 at this size needs large air samples.',
+      },
+    ],
+    worked: {
+      title: 'Ten times per class',
+      steps: [
+        'ISO limits at 0.5 μm and larger, per cubic metre: class 3 = 35, class 4 = 352, class 5 = 3,520, class 6 = 35,200, class 7 = 352,000, class 8 = 3,520,000.',
+        'Each step up multiplies the limit by 10, so class 5 to class 8 is 10³ = 1,000 times.',
+        'Counting about 20 particles at the class 5 limit takes 20 ÷ 3,520 m³ ≈ 5.7 litres of air.',
+        'At the class 3 limit the same count takes 20 ÷ 35 m³ ≈ 0.57 m³, about 100 times more air.',
+      ],
+      result: 'Cleaner rooms are harder to prove clean. The fewer particles the air may hold, the more air you must count to show it.',
+    },
+    established: [
+      'The ISO 14644-1 table published by Beckman Coulter gives maximum counts at 0.5 μm and larger of 35, 352, 3,520, 35,200, 352,000 and 3,520,000 per cubic metre for classes 3 to 8.',
+      'The same table notes that the class 3 limit at this size leads to large air sample volumes.',
+    ],
+    illustrative: [
+      'Counting about 20 particles is a round target chosen for the arithmetic.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Volcanic ash is described by particle size in the same way, because size decides how far ash drifts and whether it can be breathed in.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'A particle that lands on a large AI die can ruin the whole die. See why die size and defects decide how many good chips a wafer gives.',
+        href: '/knowledge/concepts/yield-learning-and-statistical-process-control',
+        linkLabel: 'Yield and process control',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'The patterns made in that clean air are printed with light. See what limits how small they can be.',
+        href: '/knowledge/processes/photolithography',
+        linkLabel: 'Photolithography',
+      },
+    ],
+    sources: [
+      {
+        id: 'beckman-iso14644',
+        title: 'ISO 14644-1 Classification',
+        publisher: 'Beckman Coulter',
+        url: 'https://beckman.com/resources/industry-standards/iso-14644-1/classification',
+        supports: 'Maximum particle counts at 0.5 μm and larger for ISO classes 3 to 8, and the note on large sample volumes for class 3.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/concepts/semiconductor-qualification-reliability-and-failure-analysis',
+    question: 'If one chip rarely fails, how often does a big AI cluster see a failure?',
+    shortAnswer:
+      'Chip reliability is often stated in FIT, failures per billion device-hours. A part rated at a low FIT may run for centuries on average before failing. A cluster holds thousands of parts, though, and their failure rates add up. The same parts that almost never fail one at a time produce a failure somewhere in the cluster every few weeks.',
+    predictions: [
+      {
+        prompt: 'A part is rated at 100 FIT, which is 100 failures per billion device-hours. On average, how long until one part fails?',
+        options: ['About a year', 'About 11 years', 'About 1,100 years'],
+        answer: 2,
+        reveal: '10⁹ ÷ 100 = 10 million hours, which is about 1,140 years. One part on its own is very reliable.',
+      },
+      {
+        prompt: 'A cluster has 10,000 of those parts, each at 100 FIT. How often does the cluster see a failure?',
+        options: ['About every 6 weeks', 'About every 11 years', 'About every 1,100 years'],
+        answer: 0,
+        reveal: '10,000 × 100 = 1 million FIT, one failure per 1,000 hours, which is about every 42 days.',
+      },
+    ],
+    worked: {
+      title: 'From one part to a cluster',
+      steps: [
+        '1 FIT = 1 failure per 10⁹ device-hours.',
+        'One part at 100 FIT: 10⁹ ÷ 100 = 10⁷ hours between failures, about 1,140 years.',
+        '10,000 parts at 100 FIT each: failure rates add, giving 10⁶ FIT, or 10⁶ ÷ 10⁹ = 0.001 failures per hour.',
+        'That is one failure per 1,000 hours, about every 42 days.',
+      ],
+      result: 'At cluster scale, failure is routine even when each part is excellent, so large systems are built to keep running when a part fails.',
+    },
+    established: [
+      'Texas Instruments defines FIT, failures in time, as the number of units failing per billion operating hours.',
+    ],
+    illustrative: [
+      'The 100 FIT rating and the 10,000-part cluster are round numbers for the arithmetic, not figures for a real product or system.',
+      'Adding rates this way assumes a constant failure rate, which fits the middle of a product’s life, after early failures and before wear-out.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Instruments on a volcano follow the same sum. A sensor that seldom fails on its own still means regular repair trips once a network holds dozens of them.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Weak parts are screened out before shipping so that clusters start with the reliable middle of the curve. See how that screening works.',
+        href: '/knowledge/processes/final-test-burn-in-and-system-level-test',
+        linkLabel: 'Burn-in and final test',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Cooling is one of the ways AI systems keep parts in their reliable range.',
+        href: '/knowledge/concepts/direct-to-silicon-liquid-cooling',
+        linkLabel: 'Direct-to-silicon cooling',
+      },
+    ],
+    sources: [
+      {
+        id: 'ti-reliability-terms',
+        title: 'Reliability terminology',
+        publisher: 'Texas Instruments',
+        url: 'https://www.ti.com/quality-reliability/reliability/terminology.html',
+        supports: 'FIT as failures per billion operating hours, and the meanings of MTTF and MTBF.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

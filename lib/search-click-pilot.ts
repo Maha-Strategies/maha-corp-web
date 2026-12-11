@@ -182,6 +182,14 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Immersion Lithography: How Water Lets NA Pass 1.0',
     description: 'Why water (index 1.44 at 193 nm) lets a scanner lens reach NA 1.35, how that turns 54 nm features into 40 nm, and where EUV takes over.',
   },
+  '/knowledge/concepts/cleanrooms-fab-utilities-and-contamination-control': {
+    title: 'Cleanroom Classes: How Clean Is Chip-Making Air?',
+    description: 'ISO 14644-1 cleanroom limits explained: why class 5 air holds 1,000 times fewer 0.5 µm particles than class 8, and why ISO 3 needs big air samples.',
+  },
+  '/knowledge/concepts/semiconductor-qualification-reliability-and-failure-analysis': {
+    title: 'Chip Reliability in FIT: Why AI Clusters See Failures',
+    description: 'What 100 FIT means (about 1,140 years per part) and why a 10,000-part cluster of the same parts sees a failure about every 42 days.',
+  },
 }
 
 export function searchClickCopy(path: string) {

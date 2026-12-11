@@ -162,4 +162,11 @@ test('worked figures in the lessons are right', () => {
   assert.equal(Math.round((0.28 * 193) / 1.0), 54)
   assert.equal(Math.round((0.28 * 193) / 1.35), 40)
   assert.equal(Math.round((1 - 1 / 1.35) * 100), 26)
+  // batch 11
+  assert.equal(3520000 / 3520, 1000)
+  assert.equal(((20 / 3520) * 1000).toFixed(1), '5.7')
+  assert.equal((20 / 35).toFixed(2), '0.57')
+  assert.equal(Math.round(1e9 / 100 / 8766), 1141)
+  assert.equal((10000 * 100) / 1e9, 0.001)
+  assert.equal(Math.round(1000 / 24), 42)
 })
