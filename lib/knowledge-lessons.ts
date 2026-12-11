@@ -2874,6 +2874,217 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/mathematics/asymptotic-approximations',
+    question: 'How can a formula that is never exact be almost perfectly accurate?',
+    shortAnswer:
+      'An asymptotic approximation gets more accurate as its input grows, without ever being exact. Stirling’s formula for the factorial is the classic case: for 10! its first term is already within 1%, and one correction term brings it within 0.003%. The series behind it is used by stopping early, because past a point adding more terms stops helping.',
+    predictions: [
+      {
+        prompt: '10! is 3,628,800. Stirling’s leading term, √(2πn) × (n/e)ⁿ, gives what for n = 10?',
+        options: ['About 3.6 million, under 1% low', 'About 2 million', 'Exactly 3,628,800'],
+        answer: 0,
+        reveal: 'It gives about 3,598,696, which is 0.83% low. One term of a formula built for large n is already close at n = 10.',
+      },
+      {
+        prompt: 'Now multiply by the first correction, 1 + 1/(12n). How far off is it?',
+        options: ['Still about 0.8%', 'About 0.003%', 'Exactly right'],
+        answer: 1,
+        reveal: '3,598,696 × (1 + 1/120) ≈ 3,628,685, just 115 short of the true value, an error of about 0.003%.',
+      },
+    ],
+    worked: {
+      title: 'Stirling’s formula for 10!',
+      steps: [
+        'DLMF 5.11.3: Γ(z) ~ e^(−z) z^z (2π/z)^(1/2) (1 + 1/(12z) + 1/(288z²) + …). Since n! = n × Γ(n), the leading term gives n! ≈ √(2πn) × (n/e)ⁿ.',
+        'n = 10: √(20π) × (10/e)¹⁰ ≈ 3,598,696, which is 0.83% below 3,628,800.',
+        'With the factor 1 + 1/120: about 3,628,685, an error of about 0.003%.',
+        'Adding 1/(288n²) as well gives about 3,628,810, within 10 of the true value.',
+      ],
+      result: 'Each early term cuts the error sharply. The skill is knowing when to stop, because the series is asymptotic rather than convergent.',
+    },
+    established: [
+      'DLMF 5.11.3 gives Stirling’s formula as an asymptotic expansion with coefficients g₀ = 1, g₁ = 1/12 and g₂ = 1/288, valid as z → ∞.',
+      'DLMF calls 5.11.1 Stirling’s series and says the error after truncating is bounded by the first term left out, in the stated conditions.',
+    ],
+    illustrative: [
+      'n = 10 is chosen to show how good the formula already is at small sizes.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'There is no volcano lesson for this one. The Mayon Volcano app holds the mountain lessons, with the same guess-then-check habit.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Code that works with probabilities over many outcomes uses the logarithm of the gamma function instead of factorials. 171! is larger than the biggest number a standard double can hold, but its logarithm is only about 711.7.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Stirling’s formula approximates the gamma function. See the function itself.',
+        href: '/knowledge/mathematics/gamma-function',
+        linkLabel: 'Gamma function',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-5-11',
+        title: 'DLMF 5.11 Asymptotic Expansions',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/5.11',
+        supports: 'Stirling’s formula 5.11.3 with g₁ = 1/12 and g₂ = 1/288, and the error bound on truncation.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/jacobian-elliptic-functions',
+    question: 'What function describes a pendulum that swings too far for sine?',
+    shortAnswer:
+      'A small pendulum swings like a sine wave, but a large swing does not. The Jacobian elliptic functions sn, cn and dn describe it exactly. They carry a second number, the modulus k, that bends them between two familiar shapes: as k goes to 0, sn becomes sin, and as k goes to 1, sn becomes tanh, which never comes back.',
+    predictions: [
+      {
+        prompt: 'As the modulus k goes to 0, what does sn(u, k) become?',
+        options: ['sin u', 'tanh u', 'The constant 1'],
+        answer: 0,
+        reveal: 'DLMF lists sn → sin, cn → cos and dn → 1 as k → 0. The elliptic functions contain the ordinary trigonometric ones as a special case.',
+      },
+      {
+        prompt: 'sn has a period of 4K. As k goes to 1, sn becomes tanh. What happens to that period?',
+        options: ['It stays at 2π', 'It grows without limit', 'It shrinks to zero'],
+        answer: 1,
+        reveal: 'K(1) is infinite, so the period runs away. That matches tanh, which climbs toward 1 and never repeats: a pendulum pushed just enough to stand upside down takes forever to get there.',
+      },
+    ],
+    worked: {
+      title: 'From sine to tanh',
+      steps: [
+        'Periods: sn has periods 4K and 2iK′, where K = K(k) is the complete elliptic integral.',
+        'At k = 0, K(0) = π/2, so the real period 4K is 2π, the period of sin.',
+        'As k → 1, K(1) = ∞, so the period becomes infinite, and sn → tanh, cn → sech, dn → sech.',
+        'In between, a larger k means a longer period: a bigger pendulum swing takes longer.',
+      ],
+      result: 'One family of functions covers the whole range from small swings to the swing that never returns.',
+    },
+    established: [
+      'DLMF 22.5(ii) gives the limits sn → sin, cn → cos, dn → 1 as k → 0, and sn → tanh, cn → sech, dn → sech as k → 1.',
+      'DLMF 22.4 gives the periods of sn as 4K and 2iK′, and DLMF 19.6.1 gives K(0) = π/2 and K(1) = ∞.',
+    ],
+    illustrative: [
+      'The upside-down pendulum is used to picture the k → 1 limit.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Early seismometers were pendulums. For the small motions they record, the swing is close to a sine wave, which is the k → 0 end of these functions.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Elliptic filters, built from these functions, give the sharpest cut-off for a filter of a given size, which is why they appear in the signal chains of communication hardware.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'The period 4K comes from the complete elliptic integral. See how it sets a pendulum’s timing.',
+        href: '/knowledge/mathematics/elliptic-integrals',
+        linkLabel: 'Elliptic integrals',
+      },
+    ],
+    sources: [
+      {
+        id: 'dlmf-22-5',
+        title: 'DLMF 22.5 Special Values',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/22.5',
+        supports: 'The limits of sn, cn and dn as k → 0 and k → 1.',
+      },
+      {
+        id: 'dlmf-22-4',
+        title: 'DLMF 22.4 Periods, Poles, and Zeros',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/22.4',
+        supports: 'The periods 4K and 2iK′ of sn.',
+      },
+      {
+        id: 'dlmf-19-6',
+        title: 'DLMF 19.6 Special Cases',
+        publisher: 'NIST Digital Library of Mathematical Functions',
+        url: 'https://dlmf.nist.gov/19.6',
+        supports: 'K(0) = π/2 and K(1) = ∞.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/processes/ion-implantation-and-annealing',
+    question: 'How do you count the atoms shot into a wafer?',
+    shortAnswer:
+      'Ion implantation fires charged dopant atoms into silicon to change how it conducts. Each ion carries one known charge, so measuring the beam current over time counts the ions exactly. The dose is that count divided by the area. The impacts damage the crystal, so the wafer is always annealed afterward to repair it and make the dopants electrically active.',
+    predictions: [
+      {
+        prompt: 'You want a dose of 10¹⁵ ions per cm² on 1 cm² in 1 second. What beam current does that take?',
+        options: ['About 160 nA', 'About 160 μA', 'About 160 A'],
+        answer: 1,
+        reveal: '10¹⁵ × 1.602 × 10⁻¹⁹ C ≈ 1.6 × 10⁻⁴ A, about 160 μA, the figure in the University of Kiel notes.',
+      },
+      {
+        prompt: 'Now the same dose over a whole 300 mm wafer, about 707 cm², with a 10 mA beam. About how long?',
+        options: ['About 11 seconds', 'About 11 minutes', 'About 11 hours'],
+        answer: 0,
+        reveal: '707 × 10¹⁵ ions carry about 0.113 C of charge. At 0.01 A that takes about 11 seconds of beam time.',
+      },
+    ],
+    worked: {
+      title: 'Dose from current',
+      steps: [
+        'Dose D = I × t ÷ (e × A), where e = 1.602 × 10⁻¹⁹ C is the charge on a singly charged ion.',
+        '1 cm², 1 s, 10¹⁵ ions/cm²: I = 10¹⁵ × 1.602 × 10⁻¹⁹ ≈ 1.6 × 10⁻⁴ A.',
+        'A 300 mm wafer has area π × 15² ≈ 707 cm², so it needs 7.07 × 10¹⁷ ions, carrying about 0.113 C.',
+        'At 10 mA: 0.113 ÷ 0.01 ≈ 11 s of beam on the wafer.',
+      ],
+      result: 'Charge counts atoms. A current meter turns into an atom counter because every ion carries the same charge.',
+    },
+    established: [
+      'The University of Kiel’s Electronic Materials notes give the implanted dose as D = I·t/(e·A), with 10¹⁵ cm⁻² as a high dose and about 1.6 × 10⁻⁴ A for 1 cm² in 1 s.',
+      'The same notes give ion energies of about 2 to 200 keV, beam currents of 10 mA and more for high doses, and say that implantation must always be followed by annealing so that dopants become electrically active.',
+    ],
+    illustrative: [
+      'The 11-second figure assumes a singly charged beam and counts only time on the wafer, not scanning overhead.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Nothing on the volcano side matches this one directly. The mountain lessons are in the Mayon Volcano app.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'A dose that drifts shifts every transistor on the wafer at once. Factories catch that kind of drift with control charts.',
+        href: '/knowledge/concepts/yield-learning-and-statistical-process-control',
+        linkLabel: 'Yield and process control',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Annealing and oxidation happen in furnaces and fast heating chambers. See how heat is used through the process.',
+        href: '/knowledge/processes/thermal-oxidation-diffusion-and-furnace-processing',
+        linkLabel: 'Thermal processing',
+      },
+    ],
+    sources: [
+      {
+        id: 'kiel-implantation',
+        title: 'Electronic Materials, 6.4.2: Ion Implantation',
+        publisher: 'H. Föll, University of Kiel',
+        url: 'https://www.tf.uni-kiel.de/matwis/amat/elmat_en/kap_6/backbone/r6_4_2.html',
+        supports: 'The dose formula, the 10¹⁵ cm⁻² example, energies, beam currents and the need for annealing.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

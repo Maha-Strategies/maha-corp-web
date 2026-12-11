@@ -190,6 +190,18 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Chip Reliability in FIT: Why AI Clusters See Failures',
     description: 'What 100 FIT means (about 1,140 years per part) and why a 10,000-part cluster of the same parts sees a failure about every 42 days.',
   },
+  '/knowledge/mathematics/asymptotic-approximations': {
+    title: 'Asymptotic Approximations: Stirling’s Formula Worked Out',
+    description: 'Why Stirling’s formula is 0.83% off for 10! with one term and 0.003% with two, and why an asymptotic series is used by stopping early.',
+  },
+  '/knowledge/mathematics/jacobian-elliptic-functions': {
+    title: 'Jacobian Elliptic Functions: sn, cn, dn Explained',
+    description: 'How sn turns into sin as k goes to 0 and tanh as k goes to 1, why its period 4K runs away, and how it describes a large pendulum swing.',
+  },
+  '/knowledge/processes/ion-implantation-and-annealing': {
+    title: 'Ion Implantation: Counting Dopant Atoms by Current',
+    description: 'How dose = current x time / (charge x area) counts implanted atoms, why 10^15 per cm² takes 160 µA for 1 cm², and why annealing follows.',
+  },
 }
 
 export function searchClickCopy(path: string) {

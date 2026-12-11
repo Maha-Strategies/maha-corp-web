@@ -169,4 +169,14 @@ test('worked figures in the lessons are right', () => {
   assert.equal(Math.round(1e9 / 100 / 8766), 1141)
   assert.equal((10000 * 100) / 1e9, 0.001)
   assert.equal(Math.round(1000 / 24), 42)
+  // batch 12
+  const st = Math.sqrt(20 * Math.PI) * (10 / Math.E) ** 10
+  assert.equal(Math.round(st), 3598696)
+  assert.equal((((3628800 - st) / 3628800) * 100).toFixed(2), '0.83')
+  assert.equal(Math.round(st * (1 + 1 / 120)), 3628685)
+  assert.equal(Math.round(st * (1 + 1 / 120 + 1 / 28800)), 3628810)
+  assert.ok(Number.isFinite(7.257415615307999e306) && 7.257415615307999e306 * 171 === Infinity)
+  assert.equal((1e15 * 1.602e-19).toExponential(1), '1.6e-4')
+  assert.equal(Math.round(Math.PI * 15 ** 2), 707)
+  assert.equal(((Math.PI * 225 * 1e15 * 1.602e-19) / 0.01).toFixed(0), '11')
 })
