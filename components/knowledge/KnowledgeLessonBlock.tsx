@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import type { KnowledgeLesson, LessonConnection } from '@/lib/knowledge-lessons'
+import { MAYON_IOS_ANY_STOREFRONT, mayonPlayLink } from '@/lib/mayon-app-links'
 
 /**
  * Renders a knowledge page in the shape of a Mayon Volcano lesson: predict
@@ -108,6 +109,13 @@ export function KnowledgeLessonBlock({ lesson, palette = 'night' }: { lesson: Kn
               <p className={`mt-2 text-sm leading-6 ${s.body}`}>{connection.text}</p>
               {connection.href ? (
                 <Link href={connection.href} className={`mt-3 inline-block text-sm ${s.link}`}>{connection.linkLabel ?? 'Open'} →</Link>
+              ) : connection.kind === 'mountain' ? (
+                <p className="mt-3 text-sm">
+                  <span className={s.body}>Explore the volcano in Mayon Volcano: </span>
+                  <a href={mayonPlayLink(`lesson-${lesson.path.split('/').pop()}`)} className={s.link} rel="noopener">Google Play</a>
+                  <span className={s.muted}> · </span>
+                  <a href={MAYON_IOS_ANY_STOREFRONT} className={s.link} rel="noopener">App Store</a>
+                </p>
               ) : null}
             </div>
           ))}

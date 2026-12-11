@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { KNOWLEDGE_LESSONS, knowledgeLesson } from '../lib/knowledge-lessons.ts'
 import { SEARCH_CLICK_PILOT, searchClickCopy } from '../lib/search-click-pilot.ts'
+import { mayonPlayLink } from '../lib/mayon-app-links.ts'
 
 test('every lesson has the full Mayon lesson shape', () => {
   for (const lesson of KNOWLEDGE_LESSONS) {
@@ -15,6 +16,13 @@ test('every lesson has the full Mayon lesson shape', () => {
     assert.ok(lesson.sources.length >= 1)
     for (const s of lesson.sources) assert.match(s.url, /^https:\/\//)
     assert.ok(lesson.connections.some((c) => c.kind === 'ai-infrastructure'), `${lesson.path} needs a path to AI infrastructure`)
+  }
+})
+
+test('every lesson can name its own Play campaign for app installs', () => {
+  for (const lesson of KNOWLEDGE_LESSONS) {
+    const campaign = `lesson-${lesson.path.split('/').pop()}`
+    assert.match(mayonPlayLink(campaign), /referrer=utm_source%3Dmahastrategies%26utm_campaign%3Dlesson-/, lesson.path)
   }
 })
 
