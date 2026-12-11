@@ -3292,6 +3292,149 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/suppliers/kla',
+    question: 'Why do bigger chips need closer watch on defects?',
+    shortAnswer:
+      'KLA makes the inspection and measurement tools that find defects on wafers and masks. In the simplest yield model, the share of good chips falls exponentially with chip area times defect density. A big chip collects more defects, so the same rise in defects costs it far more yield, and finding the rise early matters more.',
+    predictions: [
+      {
+        prompt: 'With 0.1 defects per cm², about 90% of 1 cm² chips are good. What share of 4 cm² chips are good?',
+        options: ['About 90%', 'About 67%', 'About 40%'],
+        answer: 1,
+        reveal: 'e to the power −0.4 is about 0.67. Four times the area means four times the expected defects per chip.',
+      },
+      {
+        prompt: 'A fab inspects one lot in four. A problem starts right after an inspected lot. How many lots run before an inspected lot can show it?',
+        options: ['1', '3', '4'],
+        answer: 2,
+        reveal: 'The next three lots are not inspected, and the fourth is. So four lots are made with the problem before it can be seen, and three of them are never checked.',
+      },
+    ],
+    worked: {
+      title: 'The same excursion on two chip sizes',
+      steps: [
+        'Use the Poisson yield model Y = e^(−A·D). At D = 0.1 per cm², a 1 cm² chip yields e^(−0.1) ≈ 90.5%, and a 4 cm² chip yields e^(−0.4) ≈ 67.0%.',
+        'An excursion doubles the defect density to 0.2 per cm².',
+        'The 1 cm² chip falls to e^(−0.2) ≈ 81.9%, a loss of about 9 points.',
+        'The 4 cm² chip falls to e^(−0.8) ≈ 44.9%, a loss of about 22 points.',
+      ],
+      result: 'The bigger the chip, the more each excursion costs, so finding it a few lots sooner is worth more.',
+    },
+    established: [
+      'KLA’s 2024 annual report says that as design rules shrink, yields become more sensitive to the size and density of defects, and that its tools help customers detect, resolve and monitor excursions.',
+      'The KIT lecture gives the Poisson yield model Y = e^(−A·D), with A the chip area and D the defect density.',
+    ],
+    illustrative: [
+      'The defect densities, chip areas and the one-lot-in-four plan are round numbers for the arithmetic, not KLA or fab figures.',
+      'Real defects cluster, which the KIT lecture notes raises yield above the simple Poisson estimate.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Monitoring has the same trade. A gas reading taken once a day can miss a change for up to a day, while a continuous sensor sees it within minutes.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI processors are large chips, which is one reason designers split them into smaller chiplets joined in one package.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'See how an inspection tool finds a defect by comparing neighbouring dies.',
+        href: '/knowledge/equipment/optical-patterned-wafer-inspection-system',
+        linkLabel: 'Wafer inspection',
+      },
+    ],
+    sources: [
+      {
+        id: 'kla-2024-10k',
+        title: 'Annual Report (Form 10-K), fiscal 2024',
+        publisher: 'KLA',
+        url: 'https://ir.kla.com/sec-filings/all-sec-filings/content/0000319201-24-000021/klac-20240630.htm',
+        supports: 'Yields become more sensitive to defect size and density as design rules shrink; detecting, resolving and monitoring excursions.',
+      },
+      {
+        id: 'kit-quality-models',
+        title: 'Quality Models and Yield Analysis',
+        publisher: 'Karlsruhe Institute of Technology',
+        url: 'https://cdnc.itec.kit.edu/downloads/03_Quality_models_and_Yield_analysis.pdf',
+        supports: 'The Poisson yield model Y = e^(−A·D) and the effect of defect clustering.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/computational-architecture/parametric-geometry',
+    question: 'If a floor plan grows 10% each way, how much bigger is it?',
+    shortAnswer:
+      'Area grows with the square of the scale, while lengths grow in step with it. A plan 10% larger in both directions has 21% more floor but only 10% more outside wall. Parametric design is useful because it shows these knock-on changes as soon as one dimension moves.',
+    predictions: [
+      {
+        prompt: 'A 20 m by 30 m floor is scaled up by 10% in both directions. How much more floor area is there?',
+        options: ['10% more', '20% more', '21% more'],
+        answer: 2,
+        reveal: '22 × 33 = 726 m², against 600 m² before. That is 1.1 × 1.1 = 1.21, so 21% more.',
+      },
+      {
+        prompt: 'By how much does the outside wall length of that floor grow?',
+        options: ['10%', '21%', '0%'],
+        answer: 0,
+        reveal: 'The perimeter goes from 100 m to 110 m. Lengths scale with the factor itself, areas with its square.',
+      },
+    ],
+    worked: {
+      title: 'Floor area against wall length',
+      steps: [
+        'Before: 20 m × 30 m = 600 m² of floor, and 2 × (20 + 30) = 100 m of outside wall.',
+        'After a 1.1 scale: 22 m × 33 m = 726 m², and 2 × (22 + 33) = 110 m of wall.',
+        'Floor per metre of wall goes from 6.0 m² to 6.6 m².',
+        'So a larger plan of the same shape has more floor that is further from a window or an outside wall.',
+      ],
+      result: 'Scale a shape by k and lengths change by k while areas change by k². A parametric model makes that visible at once.',
+    },
+    established: [
+      'For similar figures, the ratio of perimeters equals the scale factor and the ratio of areas is the square of the scale factor.',
+      'LibreTexts’ example: rectangles of 10 × 16 and 15 × 24 have scale factor 2/3, perimeters 52 and 78, and areas 160 and 360, a ratio of 4/9.',
+    ],
+    illustrative: [
+      'The 20 m by 30 m floor is a made-up plan, and nothing here says whether it meets any building code.',
+      'The map and chip examples apply the same rule to made-up cases.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Map scale works the same way. On a 1:50,000 map, 1 cm is 500 m, so 1 cm² is 500 m × 500 m, which is 0.25 km².',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Chips obey the rule too. A die 10% larger each way has 21% more area, and so collects about 21% more defects at the same defect density.',
+        href: '/knowledge/suppliers/kla',
+        linkLabel: 'Why big chips need defect inspection',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Check that floor areas add up before using them in decisions.',
+        href: '/knowledge/computational-architecture/program-area-checker',
+        linkLabel: 'Program area checker',
+      },
+    ],
+    sources: [
+      {
+        id: 'libretexts-similar-polygons',
+        title: 'Area and Perimeter of Similar Polygons',
+        publisher: 'LibreTexts K12 Geometry',
+        url: 'https://k12.libretexts.org/Bookshelves/Mathematics/Geometry/05%3A_Quadrilaterals_and_Polygons/5.22%3A_Area_and_Perimeter_of_Similar_Polygons',
+        supports: 'The ratio of perimeters is the scale factor and the ratio of areas is its square; the 10 × 16 and 15 × 24 example.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

@@ -214,6 +214,14 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Domain Randomization: Robots Trained on Fake Images',
     description: 'How a model trained only on simulated scenes found objects to 1.5 cm in the real world, why 1,000 textures mattered, and where the method stops.',
   },
+  '/knowledge/suppliers/kla': {
+    title: 'KLA: Why Big Chips Need Defect Inspection',
+    description: 'What KLA does, why 4 cm² chips yield about 67% where 1 cm² chips yield 90%, and why a doubled defect rate costs big chips 22 points.',
+  },
+  '/knowledge/computational-architecture/parametric-geometry': {
+    title: 'Parametric Geometry: Why 10% Wider Means 21% Bigger',
+    description: 'Scale a floor plan by 10% each way and get 21% more floor but only 10% more wall. How lengths and areas change, with worked numbers.',
+  },
 }
 
 export function searchClickCopy(path: string) {
