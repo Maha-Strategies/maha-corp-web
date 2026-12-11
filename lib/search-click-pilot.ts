@@ -66,6 +66,22 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Requirements vs Assumptions vs Decisions, With Examples',
     description: 'A requirement says what is wanted, an assumption lets a study run, and a decision records who accepted what. Worked examples and a record you can reuse.',
   },
+  '/knowledge/mathematics/bayesian-updating': {
+    title: 'Bayesian Updating: Priors, Evidence and Base Rates',
+    description: 'How a prior and new evidence combine into an updated belief, why a 90%-accurate test can still be wrong most of the time, and how eruption forecasts use it.',
+  },
+  '/knowledge/mathematics/calibration-and-reliability': {
+    title: 'Forecast Calibration: When 70% Should Mean 70%',
+    description: 'What a calibrated forecast is, how to read a reliability table and calibration error, and why modern neural networks tend to be overconfident.',
+  },
+  '/knowledge/mathematics/change-point-detection': {
+    title: 'Change-Point Detection: Spotting Real Shifts With CUSUM',
+    description: 'How to tell a real shift from noise: why one high reading proves little, how CUSUM adds up small deviations, and where it is used to monitor drift.',
+  },
+  '/knowledge/mathematics/angle-normalization': {
+    title: 'Angle Normalization: Wrapping Angles and Headings Correctly',
+    description: 'Keep angles in one range without errors: why 350° to 10° is a 20° turn, why their average is 0° not 180°, and a wrap formula that handles negatives.',
+  },
 }
 
 export function searchClickCopy(path: string) {

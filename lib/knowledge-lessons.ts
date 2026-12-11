@@ -608,6 +608,269 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/mathematics/bayesian-updating',
+    question: 'How does Bayesian updating change a belief when new evidence arrives?',
+    shortAnswer:
+      'You start with a prior: how likely each possibility seemed before the evidence. You weigh each one by how likely the evidence would be if it were true, then rescale so the chances add up to 1. The result, the posterior, becomes the prior for the next piece of evidence.',
+    predictions: [
+      {
+        prompt: 'A test catches 90% of faulty chips and wrongly flags 5% of good ones. Only 1% of chips are faulty. A chip is flagged. How likely is it to be faulty?',
+        options: ['About 90%', 'About 50%', 'About 15%'],
+        answer: 2,
+        reveal: 'Out of 10,000 chips, 100 are faulty and 90 of them get flagged. Of the 9,900 good ones, 495 get flagged too. So only 90 of 585 flags are real, about 15%. When the thing you test for is rare, most flags are false.',
+      },
+      {
+        prompt: 'You start with no idea of a success rate, so every rate seems equally likely. Then you see 3 successes in 4 tries. What is your updated best estimate of the rate?',
+        options: ['0.75', 'About 0.67', '0.5'],
+        answer: 1,
+        reveal: 'With a flat start, the updated estimate is (successes + 1) ÷ (tries + 2) = 4 ÷ 6 ≈ 0.67. It sits a little below the raw 0.75 because four tries are not much evidence.',
+      },
+    ],
+    worked: {
+      title: 'One new reading during volcanic unrest',
+      steps: [
+        'Prior: during this kind of unrest, suppose 10% of episodes end in an eruption within a month.',
+        'Evidence: a jump in gas output. Suppose it shows up in 60% of episodes that end in eruption and in 10% of those that do not.',
+        'Eruption branch: 0.10 × 0.60 = 0.06. No-eruption branch: 0.90 × 0.10 = 0.09.',
+        'Rescale: 0.06 ÷ (0.06 + 0.09) = 0.40.',
+      ],
+      result: 'One reading moves the chance from 10% to 40%. That is a big change, and it is still more likely than not that no eruption follows.',
+    },
+    established: [
+      'Volcanologists have built eruption forecasts as Bayesian event trees that combine prior beliefs, models, monitoring data and past eruptions (Marzocchi, Sandri and Selva, 2008).',
+    ],
+    illustrative: ['All the rates in the chip test and the volcano example are example figures, not measurements.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Eruption forecasting tools such as BET_EF update the chance of an eruption as monitoring data comes in, branch by branch: unrest, then magma on the move, then an eruption.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'A filter that screens AI agent payments for fraud meets the chip-test problem. If fraud is rare, even a good filter flags mostly honest payments, so the flag rate alone says little until you know the base rate.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'A probability is only useful if it is honest. See how to check whether forecasts of 70% come true about 70% of the time.',
+        href: '/knowledge/mathematics/calibration-and-reliability',
+        linkLabel: 'Calibration and reliability',
+      },
+    ],
+    sources: [
+      {
+        id: 'marzocchi-2008',
+        title: 'BET_EF: a probabilistic tool for long- and short-term eruption forecasting',
+        publisher: 'W. Marzocchi, L. Sandri and J. Selva, Bulletin of Volcanology (2008)',
+        url: 'https://link.springer.com/doi/10.1007/s00445-007-0157-y',
+        supports: 'A Bayesian event tree for eruption forecasting that combines priors, models and monitoring data.',
+      },
+      {
+        id: 'nist-handbook',
+        title: 'NIST/SEMATECH e-Handbook of Statistical Methods',
+        publisher: 'National Institute of Standards and Technology',
+        url: 'https://www.itl.nist.gov/div898/handbook/',
+        supports: 'General reference for the statistical methods on this page.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/calibration-and-reliability',
+    question: 'What does it mean for a forecast to be calibrated?',
+    shortAnswer:
+      'A forecaster is calibrated when the things they call 70% likely happen about 70% of the time, and the same for every other level. Calibration is checked over many forecasts, never from one.',
+    predictions: [
+      {
+        prompt: 'A forecaster said “70% chance” 50 times, and the event happened 20 times. What does that suggest?',
+        options: ['Well calibrated', 'Overconfident', 'Underconfident'],
+        answer: 1,
+        reveal: '20 out of 50 is 40%, well below the 70% claimed. The forecaster sounds surer than the results justify, which is overconfidence.',
+      },
+      {
+        prompt: 'When large modern neural networks give a confidence score, how does it tend to compare with how often they are right?',
+        options: ['It tends to be too low', 'It tends to match', 'It tends to be too high'],
+        answer: 2,
+        reveal: 'Guo and others (2017) found that modern neural networks, unlike those from a decade earlier, are poorly calibrated and usually overconfident. A simple fix, temperature scaling, works surprisingly well on most datasets.',
+      },
+    ],
+    worked: {
+      title: 'Read a reliability table and its calibration error',
+      steps: [
+        'Said 60%, 100 times: happened 58 times (58%), a gap of 2 points.',
+        'Said 80%, 200 times: happened 150 times (75%), a gap of 5 points.',
+        'Said 90%, 300 times: happened 255 times (85%), a gap of 5 points.',
+        'Weight each gap by how often it was used: (100 × 2 + 200 × 5 + 300 × 5) ÷ 600 = 4.5.',
+      ],
+      result: 'The expected calibration error is 4.5 points, and every gap points the same way: this forecaster is a little overconfident.',
+    },
+    established: [
+      'Modern neural networks are poorly calibrated, and temperature scaling is surprisingly effective at fixing that on most datasets (Guo and others, 2017).',
+    ],
+    illustrative: ['The forecast counts in the predictions and the reliability table are example figures.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'An eruption forecast of 10% is only useful if, over many such forecasts, about one in ten is followed by an eruption. Because eruptions are rare, checking that takes a long record, which is why forecasters publish their methods.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'When an AI system reports a confidence score, a person or another agent decides what to do with it. If the score is overconfident, every rule built on it, such as “act alone above 90%”, acts more often than it should.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Calibration can drift over time. See how to tell a real shift in a series from ordinary noise.',
+        href: '/knowledge/mathematics/change-point-detection',
+        linkLabel: 'Change-point detection',
+      },
+    ],
+    sources: [
+      {
+        id: 'guo-2017',
+        title: 'On Calibration of Modern Neural Networks',
+        publisher: 'C. Guo, G. Pleiss, Y. Sun and K. Q. Weinberger, ICML (2017)',
+        url: 'https://arxiv.org/abs/1706.04599',
+        supports: 'Modern neural networks are poorly calibrated; temperature scaling helps.',
+      },
+      {
+        id: 'nist-handbook',
+        title: 'NIST/SEMATECH e-Handbook of Statistical Methods',
+        publisher: 'National Institute of Standards and Technology',
+        url: 'https://www.itl.nist.gov/div898/handbook/',
+        supports: 'General reference for the statistical methods on this page.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/change-point-detection',
+    question: 'How do you tell when a series has really shifted, not just wobbled?',
+    shortAnswer:
+      'Compare new readings with a baseline and ask how often noise alone would produce them. One odd reading rarely proves a shift. A run of small deviations in the same direction often does, and methods such as CUSUM are built to add those up.',
+    predictions: [
+      {
+        prompt: 'A sensor averages 100, with readings usually within about 5 either way (a standard deviation of 5). It reads 106 once. Has the level shifted?',
+        options: ['Yes, it is above 105', 'Not on that reading alone', 'The sensor is broken'],
+        answer: 1,
+        reveal: '106 is only 1.2 standard deviations above the average. Noise alone gives a reading that high about one time in nine.',
+      },
+      {
+        prompt: 'Then it reads 104 ten times in a row. Each reading on its own is ordinary. Taken together?',
+        options: ['Still just noise', 'Strong sign of a shift', 'Impossible to say'],
+        answer: 1,
+        reveal: 'The average of ten readings wobbles much less than one reading: its spread is 5 ÷ √10 ≈ 1.6. An average of 104 is 2.5 of those spreads above 100, which noise rarely produces.',
+      },
+    ],
+    worked: {
+      title: 'Run a CUSUM on six readings',
+      steps: [
+        'Target 100. To catch a shift of about 5, subtract a slack of half that, 2.5, from each excess.',
+        'Keep a running total S that never drops below zero: S = max(0, S + reading − 102.5). Raise an alarm when S passes 10, a threshold chosen for this example.',
+        'Readings 104, 103, 105, 104, 106 add 1.5, 0.5, 2.5, 1.5 and 3.5, so S runs 1.5, 2.0, 4.5, 6.0, 9.5.',
+        'The sixth reading, 104, adds 1.5 and S reaches 11.0.',
+      ],
+      result: 'The alarm sounds on the sixth reading, though no single reading was unusual.',
+    },
+    established: [
+      'CUSUM charts are more efficient than standard control charts at detecting small shifts in the mean of a process (NIST/SEMATECH e-Handbook, section 6.3.2.3).',
+    ],
+    illustrative: ['The sensor readings, slack and alarm threshold are example figures.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Before an eruption, earthquake counts or gas output can creep up slowly. A method that adds up small, steady rises can flag that drift sooner than waiting for one dramatic reading.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'After a model update, an error rate or response time can drift up by a little each day. A CUSUM-style check catches that sooner than an alert that waits for one bad day.',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Change points sit inside time series. See the models that describe how a series moves when nothing has changed.',
+        href: '/knowledge/mathematics/time-series-models',
+        linkLabel: 'Time-series models',
+      },
+    ],
+    sources: [
+      {
+        id: 'nist-cusum',
+        title: 'CUSUM Control Charts, section 6.3.2.3',
+        publisher: 'NIST/SEMATECH e-Handbook of Statistical Methods',
+        url: 'https://itl.nist.gov/div898/handbook/pmc/section3/pmc323.htm',
+        supports: 'How a CUSUM chart works and why it detects small shifts better.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/mathematics/angle-normalization',
+    question: 'How do you keep angles in one range without breaking the maths?',
+    shortAnswer:
+      'Pick one range, such as 0° up to 360°, and wrap every angle into it. Then take care with differences and averages: they need the shortest turn around the circle, not plain subtraction.',
+    predictions: [
+      {
+        prompt: 'A heading changes from 350° to 10°. What is the turn?',
+        options: ['−340°', '+20°', '+360°'],
+        answer: 1,
+        reveal: 'Going clockwise from 350° past north to 10° is a 20° turn. Plain subtraction gives −340°, which would send a drone or robot the long way round.',
+      },
+      {
+        prompt: 'What is the average direction of 350° and 10°?',
+        options: ['180°', '0°', '360° is undefined'],
+        answer: 1,
+        reveal: 'Both point close to north, so the average is 0°. Averaging the numbers gives 180°, due south. Averaging directions needs their sine and cosine, not their raw values.',
+      },
+    ],
+    worked: {
+      title: 'Wrap −450° into the range 0° to 360°',
+      steps: [
+        'Many programming languages keep the sign on remainders, so −450 % 360 gives −90.',
+        'Add 360: −90 + 360 = 270.',
+        'Take the remainder again so that already-positive angles stay in range: 270 % 360 = 270.',
+      ],
+      result: 'The formula ((a % 360) + 360) % 360 wraps any angle, negative or not. −450° becomes 270°.',
+    },
+    established: [
+      'The International Astronomical Union’s SOFA library provides standard routines that normalize angles into 0 to 2π and into −π to +π.',
+    ],
+    illustrative: ['The headings and wind directions are example figures.'],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Ash forecasts depend on wind direction. Winds from 350° and from 10° both blow from the north, and averaging them as plain numbers would send the forecast ash the wrong way.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'A robot or drone that turns by plain subtraction can spin 340° instead of 20°. Wrapping angles properly is one of the small details a physical AI system has to get right.',
+        href: '/knowledge/physical-ai/perception-action-loops',
+        linkLabel: 'Perception–action loops',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Angles that wrap are a case of something larger: quantities that repeat. See how period and phase work.',
+        href: '/knowledge/mathematics/periodic-functions-and-phase',
+        linkLabel: 'Periodic functions and phase',
+      },
+    ],
+    sources: [
+      {
+        id: 'iau-sofa',
+        title: 'Standards of Fundamental Astronomy',
+        publisher: 'International Astronomical Union',
+        url: 'https://www.iausofa.org/',
+        supports: 'Standard angle-normalization routines used in astronomy software.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

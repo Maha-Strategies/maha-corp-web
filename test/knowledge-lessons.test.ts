@@ -52,4 +52,15 @@ test('worked figures in the lessons are right', () => {
   assert.equal(Math.round((1 - poissonCdf5) * 100), 8)
   assert.equal(Math.round(6 / (4e6 * 1e-7)), 15)
   assert.equal(Math.round(6 / (4e6 * 1e-8)), 150)
+  // Batch three
+  assert.equal(Math.round(0.009 / (0.009 + 0.99 * 0.05) * 100), 15)
+  assert.equal((4 / 6).toFixed(2), '0.67')
+  assert.equal((0.06 / (0.06 + 0.09)).toFixed(2), '0.40')
+  assert.equal((100 * 2 + 200 * 5 + 300 * 5) / 600, 4.5)
+  assert.equal((5 / Math.sqrt(10)).toFixed(1), '1.6')
+  assert.equal((4 / (5 / Math.sqrt(10))).toFixed(1), '2.5')
+  let cusum = 0
+  const path = [104, 103, 105, 104, 106, 104].map((x) => (cusum = Math.max(0, cusum + x - 102.5)))
+  assert.deepEqual(path, [1.5, 2, 4.5, 6, 9.5, 11])
+  assert.equal(((-450 % 360) + 360) % 360, 270)
 })
