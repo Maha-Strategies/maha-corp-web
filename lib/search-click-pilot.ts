@@ -222,6 +222,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Parametric Geometry: Why 10% Wider Means 21% Bigger',
     description: 'Scale a floor plan by 10% each way and get 21% more floor but only 10% more wall. How lengths and areas change, with worked numbers.',
   },
+  '/knowledge/physical-ai/vision-language-action-models': {
+    title: 'OpenVLA: What It Takes to Train a Robot AI Model',
+    description: 'OpenVLA in numbers: 7B parameters, 970k robot demos, 21,500 GPU-hours to train, 6 decisions a second on one GPU, and what its success rate covers.',
+  },
 }
 
 export function searchClickCopy(path: string) {

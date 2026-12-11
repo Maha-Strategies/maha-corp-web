@@ -3435,6 +3435,75 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/physical-ai/vision-language-action-models',
+    question: 'What does it take to train and run a robot foundation model?',
+    shortAnswer:
+      'A vision-language-action model turns camera images and a typed instruction into robot movements. OpenVLA, an open 7-billion-parameter model, took 64 data-centre GPUs two weeks to train and then runs about 6 decisions a second on one gaming GPU. Its reported success rates cover the tasks its authors tested, and no further.',
+    predictions: [
+      {
+        prompt: 'OpenVLA was trained on 64 A100 GPUs for 14 days. About how many GPU-hours is that?',
+        options: ['About 900', 'About 21,500', 'About 150,000'],
+        answer: 1,
+        reveal: '64 × 14 × 24 = 21,504. The authors give 21,500 A100-hours.',
+      },
+      {
+        prompt: 'OpenVLA runs at about 6 decisions a second on one RTX 4090. How long is each step?',
+        options: ['About 6 ms', 'About 167 ms', 'About 6 s'],
+        answer: 1,
+        reveal: '1 ÷ 6 ≈ 0.167 s. An arm moving at 0.5 m/s travels about 8 cm between decisions.',
+      },
+    ],
+    worked: {
+      title: 'Training once, adapting cheaply',
+      steps: [
+        'Training the base model took about 21,500 A100-hours.',
+        'Adapting it to a new task with LoRA changes only 1.4% of the parameters: 1.4% of 7 billion is about 98 million.',
+        'The authors say that adaptation takes 10 to 15 hours on one A100.',
+        '15 ÷ 21,500 ≈ 0.07%, so the expensive part is paid once and each new task costs a tiny share of it.',
+      ],
+      result: 'Big robot models concentrate cost in pretraining. After that, adapting and running them fits on a single GPU, at a speed that limits how fast the robot can react.',
+    },
+    established: [
+      'OpenVLA is a 7-billion-parameter open model trained on 970k real robot demonstrations, on 64 A100 GPUs for 14 days (21,500 A100-hours).',
+      'Its authors report it beats the 55-billion-parameter RT-2-X by 16.5 percentage points of absolute success across 29 tasks on two robot types.',
+      'It runs at about 6 Hz on one RTX 4090, and LoRA adaptation, changing 1.4% of the parameters, takes 10 to 15 hours on one A100.',
+    ],
+    illustrative: [
+      'The 0.5 m/s arm speed is a round number to show what 6 Hz means in distance, not a figure from the paper.',
+      'The success figures are the authors’ own results on their task set, not an independent test.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A robot or drone working near a crater has the same budget. At 6 decisions a second, anything that changes faster than that is seen late.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Those 21,500 GPU-hours ran on data-centre GPUs that carry stacked memory beside the processor in one package.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'See how simulated training data can stand in for real camera images.',
+        href: '/knowledge/physical-ai/simulation-and-domain-randomization',
+        linkLabel: 'Domain randomization',
+      },
+    ],
+    sources: [
+      {
+        id: 'openvla',
+        title: 'OpenVLA: An Open-Source Vision-Language-Action Model',
+        publisher: 'Kim et al., 2024 (arXiv 2406.09246)',
+        url: 'https://ar5iv.arxiv.org/html/2406.09246',
+        supports: '7B parameters, 970k demonstrations, 64 A100s for 14 days (21,500 A100-hours), 16.5-point margin over RT-2-X across 29 tasks, about 6 Hz on an RTX 4090, LoRA on 1.4% of parameters in 10 to 15 hours on one A100.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {
