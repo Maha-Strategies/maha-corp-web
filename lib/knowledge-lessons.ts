@@ -2276,6 +2276,237 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/processes/wafer-acceptance-test-and-wafer-sort',
+    question: 'How many bad chips get past wafer sort?',
+    shortAnswer:
+      'Wafer sort tests every die while it is still on the wafer, so bad ones can be left out before packaging. No test checks every possible fault. The share of bad chips that still pass depends on two numbers: how many dies are good to begin with, and how many possible faults the test can catch. Small gains in the second number cut escapes sharply.',
+    predictions: [
+      {
+        prompt: '90% of dies are good, and the test catches 99% of possible faults. About how many bad chips per million pass?',
+        options: ['About 10', 'About 1,000', 'About 10,000'],
+        answer: 1,
+        reveal: 'The defect-level formula is 1 − Y^(1−T). With Y = 0.9 and T = 0.99 it gives about 0.00105, or roughly 1,053 bad chips per million shipped.',
+      },
+      {
+        prompt: 'The test now catches 99.9% of possible faults instead of 99%. What happens to the bad chips that pass?',
+        options: ['They fall by about half', 'They fall about tenfold', 'They stay about the same'],
+        answer: 1,
+        reveal: 'With T = 0.999 the formula gives about 105 per million. Catching nine tenths of the faults that were missed cuts escapes about tenfold.',
+      },
+    ],
+    worked: {
+      title: 'Escapes from yield and fault coverage',
+      steps: [
+        'Defect level, the share of passed chips that are bad: DL = 1 − Y^(1−T), where Y is yield and T is fault coverage.',
+        'Y = 0.9, T = 0.99: 1 − 0.9^0.01 ≈ 0.00105, about 1,053 per million.',
+        'Y = 0.9, T = 0.999: 1 − 0.9^0.001 ≈ 0.000105, about 105 per million.',
+        'The quick version, DL ≈ (1 − T)(1 − Y), gives 0.01 × 0.1 = 0.001, close to the full answer.',
+      ],
+      result: 'Escapes scale with the faults the test misses. Raising coverage from 99% to 99.9% matters more than it sounds.',
+    },
+    established: [
+      'The KIT lecture on quality models gives the defect level as DL = 1 − Y^(1−T), with yield Y and fault coverage T, and the simplified form DL ≈ (1 − T)(1 − Y).',
+      'Amkor lists wafer probe as the first stage of its distributed test for 2.5D and 3D packages.',
+    ],
+    illustrative: [
+      'The 90% yield and the 99% and 99.9% coverage figures are round numbers for the arithmetic, not data from a real product.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'Warning systems face the same trade. A check that catches 99% of real signs still lets some through, and the number missed shrinks fastest when the check itself gets better.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'A package with many dies needs every die to be good, which is why packaging companies sort dies before building on them.',
+        href: '/knowledge/suppliers/amkor-technology',
+        linkLabel: 'Amkor Technology',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'After packaging, chips are tested again, this time hot and under load.',
+        href: '/knowledge/processes/final-test-burn-in-and-system-level-test',
+        linkLabel: 'Final test and burn-in',
+      },
+    ],
+    sources: [
+      {
+        id: 'kit-quality-models',
+        title: 'Testing Digital Systems I, Lecture 3: Quality Models and Yield Analysis',
+        publisher: 'Karlsruhe Institute of Technology (M. Tahoori)',
+        url: 'https://cdnc.itec.kit.edu/downloads/03_Quality_models_and_Yield_analysis.pdf',
+        supports: 'The defect-level formula DL = 1 − Y^(1−T) and its simplified form.',
+      },
+      {
+        id: 'amkor-test',
+        title: 'IC Semiconductor Test Services',
+        publisher: 'Amkor Technology',
+        url: 'https://amkor.com/test-services/',
+        supports: 'Wafer probe as the first stage of distributed test for 2.5D and 3D packages.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/processes/photolithography',
+    question: 'What sets the smallest pattern a lithography scanner can print?',
+    shortAnswer:
+      'A scanner shines light through a mask and a lens to print a pattern on the wafer. The smallest printable feature follows the Rayleigh formula: a process factor k1, times the wavelength of the light, divided by the numerical aperture of the lens. To print smaller you shorten the light, widen the lens, or push k1 down toward its limit of 0.25.',
+    predictions: [
+      {
+        prompt: 'A DUV immersion scanner uses 193 nm light and a lens with NA 1.35. ASML says it prints down to 40 nm in production. What k1 does that imply?',
+        options: ['About 0.28', 'About 1', 'About 0.05'],
+        answer: 0,
+        reveal: '40 × 1.35 ÷ 193 ≈ 0.28. That is already close to 0.25, the physical limit ASML gives for k1.',
+      },
+      {
+        prompt: 'EUV scanners use 13.5 nm light. How much shorter is that than 193 nm?',
+        options: ['About 2 times', 'About 14 times', 'About 100 times'],
+        answer: 1,
+        reveal: '193 ÷ 13.5 ≈ 14.3. A much shorter wavelength is why EUV can print features that DUV cannot reach in one exposure.',
+      },
+    ],
+    worked: {
+      title: 'The Rayleigh formula with real numbers',
+      steps: [
+        'CD = k1 × λ ÷ NA, where CD is the smallest feature, λ the wavelength and NA the numerical aperture.',
+        'DUV immersion: λ = 193 nm and NA = 1.35, with a 40 nm production feature, gives k1 = 40 × 1.35 ÷ 193 ≈ 0.28.',
+        'At the limit k1 = 0.25, the same scanner would reach 0.25 × 193 ÷ 1.35 ≈ 35.7 nm.',
+        'Going further means shorter light: 13.5 nm EUV is about 14 times shorter than 193 nm.',
+      ],
+      result: 'DUV immersion is already working near its k1 limit. That is why the smallest chip features moved to EUV light.',
+    },
+    established: [
+      'ASML gives the Rayleigh criterion as CD = k1 · λ / NA, with a physical limit of 0.25 for k1.',
+      'ASML lists the TWINSCAN NXT:2050i, a 193 nm immersion system, with production resolution down to 40 nm.',
+      'ASML says its EUV systems use light with a wavelength of 13.5 nm and print features at 13 nm, which it calls unreachable with DUV.',
+    ],
+    illustrative: [
+      'The k1 of about 0.28 and the 35.7 nm floor are worked out here from ASML’s published numbers, not stated by ASML.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'There is no volcano lesson on this yet. The Mayon Volcano app carries the same habit of guessing before you check.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'The smallest features on leading chips are printed with EUV light. See the scanner that does it.',
+        href: '/knowledge/equipment/euv-and-high-na-euv-lithography-scanner',
+        linkLabel: 'EUV scanner',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Every pattern the scanner prints starts as a mask, written by an electron beam.',
+        href: '/knowledge/equipment/electron-beam-mask-writer',
+        linkLabel: 'Electron-beam mask writer',
+      },
+    ],
+    sources: [
+      {
+        id: 'asml-rayleigh',
+        title: 'Rayleigh criterion',
+        publisher: 'ASML',
+        url: 'https://www.asml.com/technology/lithography-principles/rayleigh-criterion',
+        supports: 'CD = k1 · λ / NA and the k1 limit of 0.25.',
+      },
+      {
+        id: 'asml-nxt2050i',
+        title: 'TWINSCAN NXT:2050i',
+        publisher: 'ASML',
+        url: 'https://www.asml.com/products/duv-lithography-systems/twinscan-nxt2050i',
+        supports: 'The 40 nm production resolution of a 193 nm immersion system.',
+      },
+      {
+        id: 'asml-euv',
+        title: 'EUV lithography systems',
+        publisher: 'ASML',
+        url: 'https://www.asml.com/en/products/euv-lithography-systems',
+        supports: 'The 13.5 nm wavelength and 13 nm features.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/concepts/direct-to-silicon-liquid-cooling',
+    question: 'How much water does it take to cool a 1,000-watt chip?',
+    shortAnswer:
+      'Heat carried away by water equals the flow, times water’s specific heat, times how much the water warms. Water takes about 4.2 joules to warm one gram by one degree. So a 1,000 W chip needs about 1.4 litres a minute if the water warms by 10 °C. Bringing the water closer to the silicon lets each litre do its work with less resistance in between.',
+    predictions: [
+      {
+        prompt: 'A chip gives off 1,000 W, and the water warms by 10 °C as it passes. About how much water must flow each minute?',
+        options: ['About 0.14 litres', 'About 1.4 litres', 'About 14 litres'],
+        answer: 1,
+        reveal: '1,000 ÷ (4,184 × 10) ≈ 0.024 kg each second, which is about 1.43 kg, or roughly 1.4 litres, each minute.',
+      },
+      {
+        prompt: 'You let the water warm by only 5 °C instead of 10 °C. What happens to the flow needed?',
+        options: ['It halves', 'It doubles', 'It stays the same'],
+        answer: 1,
+        reveal: 'Each litre now carries half as much heat, so twice the flow is needed: about 2.9 litres a minute.',
+      },
+    ],
+    worked: {
+      title: 'Heat, flow and temperature rise',
+      steps: [
+        'Heat carried = mass flow × specific heat × temperature rise. For water, the specific heat is 4.184 J per gram per °C.',
+        'Mass flow = 1,000 W ÷ (4,184 J/kg·°C × 10 °C) ≈ 0.0239 kg/s.',
+        '0.0239 kg/s × 60 ≈ 1.43 kg each minute, about 1.43 litres at roughly 1 kg per litre.',
+        'With a 5 °C rise instead: about 2.87 litres each minute.',
+      ],
+      result: 'Flow needed grows with power and shrinks with the temperature rise you allow. The cooling design is a trade between the two.',
+    },
+    established: [
+      'OpenStax Chemistry gives the specific heat of liquid water as 4.184 J/g °C at 25 °C.',
+      'Tom’s Hardware reported that TSMC showed direct water cooling at VLSI 2021 dissipating up to 2.6 kW, with a temperature difference of 63 °C, against 83 °C and 75 °C for two designs with a layer of thermal material in between.',
+    ],
+    illustrative: [
+      'The 1,000 W chip and the 10 °C and 5 °C rises are round numbers for the arithmetic.',
+      'One litre of water is taken as about 1 kg, which is close at room temperature.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'The same sum, flow times specific heat times temperature rise, is how the heat carried by a volcano’s hot springs can be estimated from their flow and warmth.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI packages put several chips and memory stacks under one lid, which concentrates the heat this lesson is about.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Before a chip is cooled, it has to be printed. See what limits the smallest pattern.',
+        href: '/knowledge/processes/photolithography',
+        linkLabel: 'Photolithography',
+      },
+    ],
+    sources: [
+      {
+        id: 'openstax-water',
+        title: 'Chemistry 2e, 5.1 Energy Basics',
+        publisher: 'OpenStax',
+        url: 'https://openstax.org/books/chemistry-2e/pages/5-1-energy-basics',
+        supports: 'The specific heat of liquid water, 4.184 J/g °C.',
+      },
+      {
+        id: 'toms-tsmc-cooling',
+        title: 'TSMC Exploring On-Chip, Semiconductor-Integrated Watercooling',
+        publisher: 'Tom’s Hardware (July 2021)',
+        url: 'https://www.tomshardware.com/news/tsmc-exploring-on-chip-semiconductor-integrated-watercooling',
+        supports: 'TSMC’s VLSI 2021 results: up to 2.6 kW with direct water cooling and the temperature differences of three designs.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

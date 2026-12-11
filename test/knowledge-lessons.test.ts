@@ -141,4 +141,12 @@ test('worked figures in the lessons are right', () => {
   assert.equal((64 * 6.4) / 8, 51.2)
   assert.equal(((819.2 * 6) / 1000).toFixed(1), '4.9')
   assert.equal(1024 / 64, 16)
+  // batch 9
+  assert.equal(Math.round((1 - 0.9 ** 0.01) * 1e6), 1053)
+  assert.equal(Math.round((1 - 0.9 ** 0.001) * 1e6), 105)
+  assert.equal(((40 * 1.35) / 193).toFixed(2), '0.28')
+  assert.equal(((0.25 * 193) / 1.35).toFixed(1), '35.7')
+  assert.equal((193 / 13.5).toFixed(1), '14.3')
+  assert.equal(((1000 / (4184 * 10)) * 60).toFixed(2), '1.43')
+  assert.equal(((1000 / (4184 * 5)) * 60).toFixed(2), '2.87')
 })

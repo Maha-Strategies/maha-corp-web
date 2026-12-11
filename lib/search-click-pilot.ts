@@ -158,6 +158,18 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Advanced Packaging: Why HBM Sits Beside AI Chips',
     description: 'How 1,024 data lines give one HBM3 stack 819 GB/s, why that needs a silicon interposer, and how 2.5D packages like CoWoS hold AI processors.',
   },
+  '/knowledge/processes/wafer-acceptance-test-and-wafer-sort': {
+    title: 'Wafer Sort: How Many Bad Chips Get Through?',
+    description: 'Why a test that catches 99% of faults still passes about 1,000 bad chips per million at 90% yield, and why 99.9% coverage cuts that tenfold.',
+  },
+  '/knowledge/processes/photolithography': {
+    title: 'Photolithography: The Rayleigh Limit, Worked Out',
+    description: 'How CD = k1 x wavelength / NA sets the smallest printable feature, why 193 nm immersion stops near 40 nm, and why 13.5 nm EUV came next.',
+  },
+  '/knowledge/concepts/direct-to-silicon-liquid-cooling': {
+    title: 'Direct-to-Silicon Cooling: Water Flow for a 1 kW Chip',
+    description: 'How much water a 1,000 W chip needs (about 1.4 L a minute at a 10 °C rise), why flow doubles at 5 °C, and what TSMC showed at 2.6 kW.',
+  },
 }
 
 export function searchClickCopy(path: string) {
