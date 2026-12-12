@@ -253,4 +253,21 @@ test('worked figures in the lessons are right', () => {
     assert.equal((((gross(1, 20) - gross(1, 80)) / gross(1, 80)) * 100).toFixed(0), '12')
     assert.equal((((gross(10, 20) - gross(10, 80)) / gross(10, 80)) * 100).toFixed(1), '1.3')
   }
+  // batch 20
+  {
+    const mse = (t1: number, tn: number, n: number) => (1 - (tn - t1) / ((n - 1) * t1)) * 100
+    assert.equal(mse(4, 6, 4).toFixed(1), '83.3')
+    assert.equal(mse(5, 7, 4).toFixed(1), '86.7')
+    assert.equal((4 * 3600) / 6, 2400)
+    assert.equal(Math.round((4 * 3600) / 7), 2057)
+    assert.equal(3600 / 4, 900)
+    assert.equal((2400 / 900).toFixed(1), '2.7')
+    assert.equal((5 / 8) * 100, 62.5)
+    const shrink = (ppm: number) => 20000 * ppm * 1e-6 * 150
+    assert.equal(shrink(12).toFixed(1), '36.0')
+    assert.equal(shrink(2.8).toFixed(1), '8.4')
+    assert.equal((shrink(12) - shrink(2.8)).toFixed(1), '27.6')
+    assert.equal((shrink(7) - shrink(2.8)).toFixed(1), '12.6')
+    assert.equal(((1 - 12.6 / 27.6) * 100).toFixed(0), '54')
+  }
 })

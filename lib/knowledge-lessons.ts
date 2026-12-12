@@ -3858,6 +3858,149 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/equipment/semiconductor-wafer-prober',
+    question: 'If a prober tests four chips at once, is testing four times faster?',
+    shortAnswer:
+      'A wafer prober steps a wafer under a probe card so a tester can check each chip before it is cut out. Testing several chips in one touchdown raises output, but the tester rarely runs all of them fully in parallel, and at the round edge of the wafer some probe sites land on nothing. Both losses mean four sites give less than four times the chips per hour.',
+    predictions: [
+      {
+        prompt: 'One chip takes 4 s to test. Four chips tested together take 6 s. Chips per hour go from 900 to about:',
+        options: ['3,600', '2,400', '1,200'],
+        answer: 1,
+        reveal: '4 chips × 3,600 s ÷ 6 s = 2,400 an hour. That is 2.7 times more, not 4, because the four tests overlap only partly.',
+      },
+      {
+        prompt: 'A second test program takes 5 s for one chip and 7 s for four. It scores better on multisite efficiency. Which program tests more chips per hour?',
+        options: ['The 4 s and 6 s program', 'The 5 s and 7 s program', 'They tie'],
+        answer: 0,
+        reveal: 'The second program scores 86.7% against 83.3%, yet gives about 2,057 chips an hour against 2,400. A higher efficiency score can hide a slower test.',
+      },
+    ],
+    worked: {
+      title: 'Chips per hour from four test sites',
+      steps: [
+        'Multisite efficiency = 1 − (t4 − t1) ÷ ((N − 1) × t1), with t1 the time for one chip and t4 the time for N = 4 chips.',
+        'First program: 1 − 2 ÷ (3 × 4) = 83.3%. Output 4 × 3,600 ÷ 6 = 2,400 chips an hour, against 900 for one site.',
+        'Second program: 1 − 2 ÷ (3 × 5) = 86.7%. Output 4 × 3,600 ÷ 7 ≈ 2,057 chips an hour.',
+        'At the wafer edge, a touchdown with 5 of 8 sites on real chips uses 62.5% of the card.',
+      ],
+      result: 'More sites help, but the output in chips per hour, not the efficiency score, is the number to compare.',
+    },
+    established: [
+      'Advantest gives the industry definition of multisite efficiency, the throughput formula of N × 3,600 ÷ test time, and the worked cases of 4 s and 6 s, and 5 s and 7 s, where efficiency rose while throughput fell.',
+      'Teradyne defines touchdown efficiency with the example of 5 of 8 dies touched, or 62.5%, and found that once it was counted an 8-site card gave a 5.1% better cost of test than a 14-site card.',
+    ],
+    illustrative: [
+      'The chips-per-hour figures leave out the time the prober takes to step between touchdowns, so a real line is slower.',
+      'The test times come from Advantest’s example tables, not from any one chip.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: one recorder reading four seismometers saves time only if it can read them together. If it must wait on each in turn, adding sensors adds little.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Wafer sort decides how many bad chips slip into expensive AI packages, and the prober sets how many chips an hour that test can cover.',
+        href: '/knowledge/processes/wafer-acceptance-test-and-wafer-sort',
+        linkLabel: 'How many bad chips pass wafer sort',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'After testing, the wafer is cut into separate chips.',
+        href: '/knowledge/equipment/blade-and-laser-dicing-singulation-system',
+        linkLabel: 'Wafer dicing',
+      },
+    ],
+    sources: [
+      {
+        id: 'advantest-multisite-efficiency',
+        title: 'Multi-Site Efficiency and Throughput',
+        publisher: 'Advantest (Joe Kelly)',
+        url: 'https://www3.advantest.com/documents/11348/d05328f9-2d91-4372-9a13-8344373c03b4',
+        supports: 'The multisite efficiency definition, the throughput formula and the 4 s, 6 s and 5 s, 7 s examples.',
+      },
+      {
+        id: 'teradyne-cost-of-test',
+        title: 'Test strategy implications on cost of test',
+        publisher: 'Electronic Design (Randy Kramer, Teradyne), 2018',
+        url: 'https://www.electronicdesign.com/technologies/test-measurement/article/21208080/test-strategy-implications-on-cost-of-test',
+        supports: 'Touchdown efficiency, the 5 of 8 example, and the 8-site against 14-site comparison.',
+      },
+    ],
+  },
+  {
+    path: '/knowledge/equipment/semiconductor-encapsulation-and-molding-system',
+    question: 'Why does the plastic around a chip make the package bend?',
+    shortAnswer:
+      'A molding system presses epoxy compound around chips and cures it into the package body. The compound sets hot and then cools, and it shrinks several times more than silicon as it does. Bonded together, the two cannot shrink apart, so the package bends instead. Compounds that expand less, mostly by holding more silica filler, bend packages less.',
+    predictions: [
+      {
+        prompt: 'A 20 mm strip cools by 150 °C. Silicon expands 2.8 ppm per °C and the mold compound 12. How much more does the compound shrink?',
+        options: ['About 3 µm', 'About 28 µm', 'About 280 µm'],
+        answer: 1,
+        reveal: 'Compound: 20,000 µm × 12 × 10⁻⁶ × 150 = 36 µm. Silicon: 8.4 µm. The gap is about 28 µm, which the package takes up by bending.',
+      },
+      {
+        prompt: 'Switch to a compound at 7 ppm per °C. What happens to the gap?',
+        options: ['It falls by about half', 'It falls by about 40%', 'It barely changes'],
+        answer: 0,
+        reveal: 'The gap becomes 20,000 × (7 − 2.8) × 10⁻⁶ × 150 = 12.6 µm, about 54% less. Lower-expansion compounds caused less warpage in Amkor’s simulations.',
+      },
+    ],
+    worked: {
+      title: 'Shrink mismatch over 20 mm',
+      steps: [
+        'Mismatch = length × (compound expansion − silicon expansion) × temperature drop.',
+        'At 12 ppm per °C: 20,000 µm × 9.2 × 10⁻⁶ × 150 = 27.6 µm.',
+        'At 7 ppm per °C: 20,000 µm × 4.2 × 10⁻⁶ × 150 = 12.6 µm.',
+        'An organic substrate at 25 to 30 ppm per °C sits even further from silicon than the compound does.',
+      ],
+      result: 'Lowering the compound’s expansion toward silicon’s more than halves the shrink mismatch.',
+    },
+    established: [
+      'Semiconductor Engineering gives silicon at 2.8 ppm per °C, copper at 15 to 17, FR4 boards at 14 to 17 and organic substrates at 25 to 30. It reports Amkor’s simulated compounds at 7 to 12 ppm per °C below their glass transition and 22 to 46 above it, with glass transitions from 145 to 175 °C.',
+      'The same article says warpage comes from mismatched expansion, that lower-expansion compounds caused less warpage, and that warpage near 100 µm is not unheard of.',
+    ],
+    illustrative: [
+      'The 150 °C drop is a round number for cooling from a typical molding temperature to room temperature, not a figure from the article.',
+      'The sums give free shrink only. In a real package the layers are bonded, so the mismatch turns into bending and stress rather than a gap.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: a lava crust that cools and shrinks over hotter rock cannot pull away from it, so it cracks and buckles.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI packages hold several large chips on one wide base, and the wider the package, the more the same mismatch bends it.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Molded packages are then run hot to find weak parts before they ship.',
+        href: '/knowledge/processes/final-test-burn-in-and-system-level-test',
+        linkLabel: 'Burn-in and final test',
+      },
+    ],
+    sources: [
+      {
+        id: 'semiengineering-warpage',
+        title: 'Controlling Warpage In Advanced Packages',
+        publisher: 'Semiconductor Engineering (Laura Peters), 2024',
+        url: 'https://semiengineering.com/controlling-warpage-in-advanced-packages',
+        supports: 'Expansion figures for silicon, copper, boards, substrates and Amkor’s compounds, glass transition range, and the link between lower compound expansion and less warpage.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

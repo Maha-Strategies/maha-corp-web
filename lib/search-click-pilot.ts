@@ -246,6 +246,14 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Wafer Dicing: How Many Chips the Cuts Cost',
     description: 'Why a 300 mm wafer holds about 640 chips of 10 mm, and why narrowing the streets between chips from 80 to 20 µm adds 12% more small chips.',
   },
+  '/knowledge/equipment/semiconductor-wafer-prober': {
+    title: "Wafer Probers: Why 4 Test Sites Aren't 4× Faster",
+    description: 'Four chips tested at once took 6 s, not 4 s, so output rose 2.7 times, not 4. Worked numbers on multisite efficiency and edge touchdowns.',
+  },
+  '/knowledge/equipment/semiconductor-encapsulation-and-molding-system': {
+    title: 'Chip Molding: Why Mold Compound Bends Packages',
+    description: 'Cooling 150 °C, 20 mm of mold compound shrinks 36 µm while silicon shrinks 8 µm. Why lower-expansion compounds bend packages less.',
+  },
 }
 
 export function searchClickCopy(path: string) {
