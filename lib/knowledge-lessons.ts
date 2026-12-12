@@ -4301,6 +4301,74 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/equipment/overlay-critical-dimension-and-film-metrology-system',
+    question: 'Which chip measurement needs the finest tool?',
+    shortAnswer:
+      'Metrology tools check three things on every layer: how wide the lines are, how well each layer lines up with the one below, called overlay, and how thick the films are. Each has its own budget and its own precision target. The 2001 industry roadmap shows how far apart those targets sit: overlay tools had several nanometres to work with, while gate-oxide thickness had to be measured to a few thousandths of a nanometre.',
+    predictions: [
+      {
+        prompt: 'In 2001 the roadmap allowed 65 nm of layer-to-layer misalignment and asked tools to scatter no more than a tenth of that. How precise did overlay tools need to be?',
+        options: ['65 nm', '6.5 nm', '0.65 nm'],
+        answer: 1,
+        reveal: '0.1 × 65 nm = 6.5 nm, the figure in the roadmap’s table for 2001.',
+      },
+      {
+        prompt: 'Which 2001 target was finest: overlay, line width, or gate-oxide thickness?',
+        options: ['Overlay', 'Line width', 'Gate-oxide thickness'],
+        answer: 2,
+        reveal: 'Overlay needed 6.5 nm and line width 1.3 nm, but gate-oxide thickness needed 0.0052 nm, 250 times finer than the line-width tool.',
+      },
+    ],
+    worked: {
+      title: 'Three precision targets for 2001',
+      steps: [
+        'Overlay: 65 nm control × 0.1 = 6.5 nm tool precision. By 2007, 35 nm control needs 3.5 nm.',
+        'Line width: 6.5 nm control × 0.2 = 1.3 nm tool precision.',
+        'Gate-oxide thickness: the table gives 0.0052 nm, and 1.3 ÷ 0.0052 = 250.',
+        'At a tenth of the budget, overlay tools widen the measured spread by about half a percent: √(65² + 6.5²) ≈ 65.3 nm.',
+      ],
+      result: 'Each measurement gets a tool matched to its own budget, and the thinnest films need by far the finest one.',
+    },
+    established: [
+      'The 2001 International Technology Roadmap for Semiconductors metrology chapter lists wafer overlay control of 65 nm in 2001 falling to 35 nm in 2007, with overlay tool precision of 6.5 nm to 3.5 nm at a precision-to-tolerance ratio of 0.1, and printed gate lengths of 90 nm to 35 nm.',
+      'Its line-width rows give 1.3 nm tool precision at a ratio of 0.2 for 2001, and its front-end table gives 0.0052 nm (3 sigma) precision for measuring high-performance gate-oxide thickness.',
+    ],
+    illustrative: [
+      'The half-percent widening assumes tool scatter and real misalignment are independent, so their squares add.',
+      'These are 2001 roadmap targets, used here for the arithmetic, not today’s specifications.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: survey teams use different instruments for where the summit is, how high it rises and how thick the ash lies, each matched to the size of change it must catch.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Each layer of an AI chip must line up with the one below it across the whole die, and overlay tools are how fabs check that before moving on.',
+        href: '/knowledge/concepts/semiconductor-metrology-and-defect-inspection',
+        linkLabel: 'How precise must tools be?',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Measured numbers feed the control charts that decide when a process has drifted.',
+        href: '/knowledge/concepts/yield-learning-and-statistical-process-control',
+        linkLabel: 'Yield and process control',
+      },
+    ],
+    sources: [
+      {
+        id: 'itrs-2001-metrology-tools',
+        title: 'International Technology Roadmap for Semiconductors 2001: Metrology',
+        publisher: 'Semiconductor Industry Association, 2001',
+        url: 'https://www.semiconductors.org/wp-content/uploads/2018/08/2001Met.pdf',
+        supports: 'Overlay control and tool precision for 2001 to 2007, line-width tool precision, printed gate lengths, and gate-oxide thickness measurement precision.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

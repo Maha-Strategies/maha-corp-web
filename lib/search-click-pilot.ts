@@ -270,6 +270,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Semiconductor Metrology: How Precise Must Tools Be?',
     description: 'A line-width tool may scatter only a fifth of the allowed variation. Worked numbers: 6.5 nm allowed needs 1.3 nm precision, and why that is enough.',
   },
+  '/knowledge/equipment/overlay-critical-dimension-and-film-metrology-system': {
+    title: 'Overlay, Line-Width and Film Metrology Tools',
+    description: 'Overlay tools needed 6.5 nm precision, line-width tools 1.3 nm and gate-oxide thickness 0.0052 nm. Worked numbers from the semiconductor roadmap.',
+  },
 }
 
 export function searchClickCopy(path: string) {
