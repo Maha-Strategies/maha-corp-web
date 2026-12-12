@@ -4369,6 +4369,74 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/nanotechnology/batch-to-batch-variability',
+    question: 'Does a result from one batch of nanoparticles hold for the next?',
+    shortAnswer:
+      'Not reliably. A 2018 study made 46 batches of six common nanomaterials on purpose to measure this. Sizes stayed within a few-fold range, but the amount of reactive oxygen the particles produced in a cell test swung by up to twelve times between batches of the same material. A result from one batch describes that batch, so batch identity belongs in the record.',
+    predictions: [
+      {
+        prompt: 'Across batches of Stöber silica in the 2018 study, how far apart were the lowest and highest reactive-oxygen readings?',
+        options: ['Within 20%', 'About 2 times', 'About 12 times'],
+        answer: 2,
+        reveal: 'The readings ran from 2 to 24.2 times the control, and 24.2 ÷ 2 ≈ 12.',
+      },
+      {
+        prompt: 'For flame-made silica, did light scattering in liquid and a size measurement in air give the same sizes?',
+        options: ['Yes, within a few nanometres', 'No, the liquid readings were several times larger'],
+        answer: 1,
+        reveal: 'In liquid the particles read 200 to 380 nm, while in air they read 32 to 160 nm, because they clump together in liquid.',
+      },
+    ],
+    worked: {
+      title: 'How far each property moved between batches',
+      steps: [
+        'Stöber silica size measured in air: 33 to 118 nm, so 118 ÷ 33 ≈ 3.6 times.',
+        'Stöber silica reactive-oxygen signal: 2 to 24.2 times the control, so about 12 times.',
+        'Ceria reactive-oxygen signal: 2 to 12 times the control, so 6 times.',
+        'Amine-coated polystyrene reactive-oxygen signal: 3.2 to 4.2 times the control, so about 1.3 times.',
+      ],
+      result: 'The same material name covered very different biological readings, and the spread depended on the material, so a single batch can’t stand in for the material.',
+    },
+    established: [
+      'Mülhopt and colleagues (Nanomaterials, 2018) characterised 46 batches of silica, zinc oxide, titanium dioxide, amine-coated polystyrene and ceria made by several routes.',
+      'They report Stöber silica sizes of 33 to 118 nm measured in air and reactive-oxygen readings of 2 to 24.2 times the control; ceria 2 to 12; amine-coated polystyrene 3.2 to 4.2; and flame silica at 200 to 380 nm in liquid against 32 to 160 nm in air.',
+      'The authors found sizes reasonably well controlled, impurities varying between batches, and reactive-oxygen formation the most variable result.',
+    ],
+    illustrative: [
+      'The ratios are taken from the reported ranges, which mix batches made in different ways, so they show the spread a reader could meet, not the spread of one fixed recipe.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: one volcano can erupt very differently from one year to the next, so a single eruption’s record describes that eruption, not the volcano.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Chip fabs track every lot and wafer for the same reason: a result travels with the batch it came from, and drift shows up only when batch identity is kept.',
+        href: '/knowledge/concepts/yield-learning-and-statistical-process-control',
+        linkLabel: 'Yield and process control',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Size is the first thing a batch report states, and surface area is why size matters so much at this scale.',
+        href: '/knowledge/nanotechnology/surface-area-to-volume',
+        linkLabel: 'Surface area to volume',
+      },
+    ],
+    sources: [
+      {
+        id: 'mulhopt-2018-batch-variability',
+        title: 'Characterization of Nanoparticle Batch-To-Batch Variability',
+        publisher: 'Mülhopt et al., Nanomaterials 8(5):311, 2018',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5977325',
+        supports: 'Batch counts, size and reactive-oxygen ranges per material, the liquid versus air size gap for flame silica, and the authors’ conclusions.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

@@ -274,6 +274,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Overlay, Line-Width and Film Metrology Tools',
     description: 'Overlay tools needed 6.5 nm precision, line-width tools 1.3 nm and gate-oxide thickness 0.0052 nm. Worked numbers from the semiconductor roadmap.',
   },
+  '/knowledge/nanotechnology/batch-to-batch-variability': {
+    title: 'Nanoparticle Batch-to-Batch Variability, in Numbers',
+    description: 'Across 46 batches, one silica’s reactive-oxygen reading swung 12-fold while sizes stayed within 3.6-fold. Why one batch is not the material.',
+  },
 }
 
 export function searchClickCopy(path: string) {

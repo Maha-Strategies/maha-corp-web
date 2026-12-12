@@ -304,4 +304,9 @@ test('worked figures in the lessons are right', () => {
   assert.equal(Math.round(1.3 / 0.0052), 250)
   assert.equal(Math.hypot(65, 6.5).toFixed(1), '65.3')
   assert.equal(((Math.hypot(65, 6.5) / 65 - 1) * 100).toFixed(1), '0.5')
+  // batch 26
+  assert.equal((24.2 / 2).toFixed(1), '12.1')
+  assert.equal((118 / 33).toFixed(1), '3.6')
+  assert.equal(12 / 2, 6)
+  assert.equal((4.2 / 3.2).toFixed(1), '1.3')
 })
