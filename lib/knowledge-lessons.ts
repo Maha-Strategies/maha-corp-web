@@ -4586,6 +4586,80 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/robotics/mobility-and-localization',
+    question: 'How far off can a wheeled robot get by counting wheel turns?',
+    shortAnswer:
+      'Further than most people expect, and the error grows without limit. Two wheels that differ in size by less than a tenth of a percent turn a 4-metre straight run into a gentle curve, about 20 mm off course. In a 1996 test, careful calibration cut one robot’s end-of-run error from 317 mm to 21 mm. That is why a mobility result needs to say which position estimate it used.',
+    predictions: [
+      {
+        prompt: 'A robot’s right wheel is 0.084% larger than its left, and its wheels are 336 mm apart. After a 4 m straight run, roughly how far is its heading off?',
+        options: ['Under 0.1°', 'About 0.6°', 'About 6°'],
+        answer: 1,
+        reveal: 'The heading error is about 0.00084 × 4000 ÷ 336 ≈ 0.010 radians, or about 0.57°, which leaves the robot about 20 mm to one side.',
+      },
+      {
+        prompt: 'In the ROS conventions, which position estimate is allowed to jump suddenly: the odometry frame or the map frame?',
+        options: ['The odometry frame', 'The map frame'],
+        answer: 1,
+        reveal: 'Odometry stays smooth but can drift without bound. The map frame stays anchored to the world over time, so it can jump when the robot relocates itself.',
+      },
+    ],
+    worked: {
+      title: 'Small wheel errors, large position errors',
+      steps: [
+        'Heading change from unequal wheels: Δθ ≈ ε × distance ÷ wheelbase = 0.00084 × 4000 ÷ 336.17 ≈ 0.0100 rad ≈ 0.57°.',
+        'Sideways drift over that run: about distance × Δθ ÷ 2 = 4000 × 0.0100 ÷ 2 ≈ 20 mm.',
+        'A 1% wheelbase error turns a commanded 90° corner into about 90.9°, and the errors pile up at every corner.',
+        'Calibration in the 1996 study: 317 mm ÷ 21 mm ≈ 15 times smaller error at the end of a 4 m square.',
+      ],
+      result: 'Odometry is precise over a few metres and wrong over a building, so a mobility result should name its frame and say how drift was corrected.',
+    },
+    established: [
+      'Borenstein and Feng (IEEE Transactions on Robotics and Automation, 1996) name unequal wheel diameters and uncertain wheelbase as the main systematic odometry errors. They note wheelbase uncertainty can be about 1% in commercial robots, test with a 4 m square run five times each way, and report calibration cutting one robot’s error from 317 mm to 21 mm by setting the wheel diameter ratio to 1.00084 and the wheelbase to 336.17 mm, with improvements of about 10 to 22 times across eight runs.',
+      'ROS REP 105 says a robot’s pose in the odom frame is continuous but can drift without bound, making it an accurate short-term reference, while the map frame can jump at any time and serves as the long-term global reference.',
+    ],
+    illustrative: [
+      'The drift formulas are small-angle approximations for a two-wheeled robot, using the study’s calibrated values only as example inputs.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: a hiker counting paces on the volcano drifts off line in fog, and a landmark or a GPS fix pulls the position back with a jump.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Robots trained in simulation often have perfect position data there, and drift is one of the gaps that shows up only on real hardware.',
+        href: '/knowledge/physical-ai/simulation-and-domain-randomization',
+        linkLabel: 'Simulation and domain randomization',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'A drift figure only means something if every run was counted, including the ones that went badly.',
+        href: '/knowledge/robotics/success-denominators',
+        linkLabel: 'Robot success rates',
+      },
+    ],
+    sources: [
+      {
+        id: 'borenstein-feng-1996-umbmark',
+        title: 'Measurement and Correction of Systematic Odometry Errors in Mobile Robots',
+        publisher: 'Borenstein and Feng, IEEE Transactions on Robotics and Automation 12(5), 1996',
+        url: 'https://cs.au.dk/~ocaprani/legolab/DigitalControl.dir/NXT/Lesson10.dir/paper58.pdf',
+        supports: 'The two main systematic odometry errors, the 4 m square test, the 317 mm to 21 mm calibration result and the calibrated wheel values.',
+      },
+      {
+        id: 'ros-rep-105',
+        title: 'REP 105: Coordinate Frames for Mobile Platforms',
+        publisher: 'ROS Enhancement Proposals',
+        url: 'https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst',
+        supports: 'The odom frame as continuous but drifting, and the map frame as a long-term reference that can jump.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

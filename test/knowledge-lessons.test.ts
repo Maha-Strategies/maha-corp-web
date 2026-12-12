@@ -319,4 +319,10 @@ test('worked figures in the lessons are right', () => {
   assert.equal(38 / 50, 0.76)
   assert.equal(3 / 40, 0.075)
   assert.equal((1 - 0.05 ** (1 / 40)).toFixed(3), '0.072')
+  // batch 29
+  const heading = (0.00084 * 4000) / 336.17
+  assert.equal(heading.toFixed(4), '0.0100')
+  assert.equal(((heading * 180) / Math.PI).toFixed(2), '0.57')
+  assert.equal(Math.round((4000 * heading) / 2), 20)
+  assert.equal(Math.round(317 / 21), 15)
 })

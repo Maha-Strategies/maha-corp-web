@@ -286,6 +286,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Robot Success Rates: Count Every Planned Attempt',
     description: '38 of 40 reads as 95%, but 38 of 50 planned attempts is 76%. And 40 for 40 still allows a 7.5% failure rate. Worked numbers.',
   },
+  '/knowledge/robotics/mobility-and-localization': {
+    title: 'Robot Odometry Drift: How Small Wheel Errors Grow',
+    description: 'A 0.084% wheel size mismatch puts a robot 20 mm off after 4 m, and calibration cut one robot’s error from 317 mm to 21 mm. Worked numbers.',
+  },
 }
 
 export function searchClickCopy(path: string) {
