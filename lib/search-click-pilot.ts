@@ -282,6 +282,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Robot Frames and Units: How a Right Number Goes Wrong',
     description: 'Read a camera frame as the body frame and 2 m ahead becomes 2 m up. Mix pound-force and newtons and every figure is 4.45 times off.',
   },
+  '/knowledge/robotics/success-denominators': {
+    title: 'Robot Success Rates: Count Every Planned Attempt',
+    description: '38 of 40 reads as 95%, but 38 of 50 planned attempts is 76%. And 40 for 40 still allows a 7.5% failure rate. Worked numbers.',
+  },
 }
 
 export function searchClickCopy(path: string) {

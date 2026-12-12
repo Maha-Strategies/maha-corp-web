@@ -4511,6 +4511,81 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/robotics/success-denominators',
+    question: 'How good is a robot that succeeded 38 times?',
+    shortAnswer:
+      'You can’t tell until you know how many attempts were planned. 38 successes out of 40 recorded trials reads as 95%, but if 50 attempts were planned and 10 were dropped as setup problems or human-assisted runs, the honest figure is 38 out of 50, or 76%. Even a perfect run has limits: with 40 successes and no failures, a 95% upper bound on the failure rate is still about 3 in 40, or 7.5%.',
+    predictions: [
+      {
+        prompt: 'A team planned 50 grasp attempts, dropped 10 as “setup issues”, and reports 38 of the remaining 40 as successes. What is the success rate over all planned attempts?',
+        options: ['95%', '86%', '76%'],
+        answer: 2,
+        reveal: '38 ÷ 50 = 76%. The 95% figure only holds if the 10 dropped attempts are treated as if they never happened.',
+      },
+      {
+        prompt: 'A robot succeeds 40 times in 40 tries. How high could its true failure rate plausibly be?',
+        options: ['Zero, it never failed', 'About 1 in 400', 'About 7.5%'],
+        answer: 2,
+        reveal: 'With no failures in n trials, a quick 95% upper bound on the failure rate is 3/n, and 3 ÷ 40 = 7.5%. The exact figure is about 7.2%.',
+      },
+    ],
+    worked: {
+      title: 'The same results, three ways',
+      steps: [
+        'Recorded trials only: 38 ÷ 40 = 95%.',
+        'All planned attempts: 38 ÷ 50 = 76%, a gap of 19 points.',
+        'Assisted runs kept apart: if 4 of the 10 dropped attempts were completed with human help, report 38 autonomous, 4 assisted and 8 failed or missing out of 50.',
+        'Zero failures in 40: the rule of three gives 3 ÷ 40 = 7.5%, and the exact 95% bound 1 − 0.05^(1/40) ≈ 7.2%.',
+      ],
+      result: 'Fix the denominator before the robot runs, keep failures and assisted runs in it, and remember that a short perfect streak still allows a real failure rate.',
+    },
+    established: [
+      'Eypasch and colleagues (BMJ, 1995) give Hanley’s rule: when no adverse events are seen in n cases, the upper limit of the 95% confidence interval for the risk is 3/n, for n above 30.',
+      'NIST’s performance assessment framework for robotic systems builds task-driven measures and test methods for perception, mobility, dexterity and safety, so that manufacturers can assess robot assembly performance.',
+    ],
+    illustrative: [
+      'The 50 planned attempts, the 10 dropped ones and the 4 assisted runs are made-up numbers chosen to show the arithmetic.',
+      'The 3/n bound assumes independent trials with the same chance of failure, which a real robot test rarely guarantees.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: a forecast that “called every eruption” means little until you also count the alarms that came to nothing and the eruptions it missed.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Robot AI models are often sold on success rates, and a rate is only as good as the list of attempts it was counted against.',
+        href: '/knowledge/physical-ai/vision-language-action-models',
+        linkLabel: 'Vision-language-action models',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'The 3/n bound is one case of turning a count into a probability; Bayesian updating shows how each new trial should move it.',
+        href: '/knowledge/mathematics/bayesian-updating',
+        linkLabel: 'Bayesian updating',
+      },
+    ],
+    sources: [
+      {
+        id: 'eypasch-1995-rule-of-three',
+        title: 'Probability of adverse events that have not yet occurred: a statistical reminder',
+        publisher: 'Eypasch, Lefering, Kum and Troidl, BMJ 311:619, 1995',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2550668',
+        supports: 'The 3/n upper limit of the 95% confidence interval when no events are seen in n cases, for n above 30.',
+      },
+      {
+        id: 'nist-robot-performance-framework',
+        title: 'Performance Assessment Framework for Robotic Systems',
+        publisher: 'National Institute of Standards and Technology',
+        url: 'https://www.nist.gov/programs-projects/performance-assessment-framework-robotic-systems',
+        supports: 'NIST’s task-driven measures and test methods for robot perception, mobility, dexterity and safety.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

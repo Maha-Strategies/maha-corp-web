@@ -314,4 +314,9 @@ test('worked figures in the lessons are right', () => {
   assert.deepEqual([optical.z, -optical.x, -optical.y], [2, -0.3, -0.1])
   assert.equal((10 * 4.448).toFixed(1), '44.5')
   assert.ok(knowledgeLesson('/knowledge/robotics/frames-and-units'))
+  // batch 28
+  assert.equal(38 / 40, 0.95)
+  assert.equal(38 / 50, 0.76)
+  assert.equal(3 / 40, 0.075)
+  assert.equal((1 - 0.05 ** (1 / 40)).toFixed(3), '0.072')
 })
