@@ -262,6 +262,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Underfill: Why Flip-Chip Solder Bumps Crack',
     description: 'Heat bends solder bumps under a flip chip, most at the corners. Worked strain numbers, and why underfill made joints last 9 to 89 times longer.',
   },
+  '/knowledge/equipment/euv-and-high-na-euv-lithography-scanner': {
+    title: 'High-NA EUV: Finer Lines, Half the Field',
+    description: 'Raising numerical aperture from 0.33 to 0.55 prints lines 1.7 times finer and 2.9 times more transistors, but each exposure covers half the area.',
+  },
 }
 
 export function searchClickCopy(path: string) {

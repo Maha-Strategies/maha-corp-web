@@ -4151,6 +4151,88 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/equipment/euv-and-high-na-euv-lithography-scanner',
+    question: 'What does High-NA EUV buy, and what does it give up?',
+    shortAnswer:
+      'An EUV scanner prints chip patterns with 13.5 nm light reflected off mirrors. High-NA scanners collect light over a wider cone, numerical aperture 0.55 instead of 0.33, so they print finer lines. The catch is the exposure field: High-NA prints an area half the size, so the largest chips must be split or printed in two halves.',
+    predictions: [
+      {
+        prompt: 'Numerical aperture rises from 0.33 to 0.55 with the same light and process. How much smaller can lines be?',
+        options: ['About 1.2 times', 'About 1.7 times', 'About 3 times'],
+        answer: 1,
+        reveal: 'Line width scales with wavelength ÷ NA, so 0.55 ÷ 0.33 ≈ 1.67. ASML quotes features 1.7 times smaller.',
+      },
+      {
+        prompt: 'If lines are 1.7 times smaller in both directions, how many more transistors fit in the same area?',
+        options: ['About 1.7 times', 'About 2.9 times', 'About 5 times'],
+        answer: 1,
+        reveal: 'Area shrinks with the square: 1.67² ≈ 2.8. ASML quotes transistor densities 2.9 times higher.',
+      },
+    ],
+    worked: {
+      title: 'Rayleigh’s formula for both scanners',
+      steps: [
+        'Smallest printable line = k1 × wavelength ÷ NA.',
+        'High-NA prints 8 nm with 13.5 nm light at NA 0.55, so k1 = 8 × 0.55 ÷ 13.5 ≈ 0.33.',
+        'The same k1 at NA 0.33 gives 0.33 × 13.5 ÷ 0.33 ≈ 13.3 nm.',
+        'Density gain = (0.55 ÷ 0.33)² ≈ 2.8, but each exposure covers half the area.',
+      ],
+      result: 'Finer lines come at the cost of a smaller field, which matters most for the biggest chips.',
+    },
+    established: [
+      'ASML says High-NA raises numerical aperture from 0.33 to 0.55, uses 13.5 nm light, gives a critical dimension of 8 nm, raises transistor density 2.9 times, and demagnifies 4 times in one direction and 8 times in the other, so the exposure field is half the size of NXE systems.',
+      'ASML says the EXE:5000 prints more than 185 wafers an hour, at a dose of 50 mJ per cm², with features 1.7 times smaller than NXE systems.',
+      'ASML’s Rayleigh criterion page gives the resolution formula, line width = k1 × wavelength ÷ NA.',
+    ],
+    illustrative: [
+      'Holding k1 the same on both scanners is a simplification for the comparison, so the 13.3 nm figure is worked here, not quoted by ASML.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: a telephoto lens shows finer detail of the crater rim, but each photo covers less of the mountain.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'The largest AI chips already fill a full exposure field. With half the field, designs either split into chiplets joined in a package or stitch two exposures together.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Before any of this, the patterns have to be written onto the mask the scanner images.',
+        href: '/knowledge/equipment/electron-beam-mask-writer',
+        linkLabel: 'Mask writing',
+      },
+    ],
+    sources: [
+      {
+        id: 'asml-5-things-high-na',
+        title: '5 things you should know about High NA EUV lithography',
+        publisher: 'ASML, 2024',
+        url: 'https://www.asml.com/en/news/stories/2024/5-things-high-na-euv',
+        supports: 'NA 0.33 to 0.55, 13.5 nm light, 8 nm critical dimension, 2.9 times density, anamorphic 4 times and 8 times demagnification, half-size field and throughput.',
+      },
+      {
+        id: 'asml-exe-5000',
+        title: 'TWINSCAN EXE:5000',
+        publisher: 'ASML',
+        url: 'https://www.asml.com/en/products/euv-lithography-systems/twinscan-exe-5000',
+        supports: 'The 50 mJ per cm² dose, features 1.7 times smaller and the half-size exposure field.',
+      },
+      {
+        id: 'asml-rayleigh-euv',
+        title: 'Rayleigh criterion',
+        publisher: 'ASML',
+        url: 'https://www.asml.com/technology/lithography-principles/rayleigh-criterion',
+        supports: 'The resolution formula.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {
