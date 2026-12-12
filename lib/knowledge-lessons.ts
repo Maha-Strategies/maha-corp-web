@@ -4233,6 +4233,74 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/concepts/semiconductor-metrology-and-defect-inspection',
+    question: 'How precise must a tool be to check a chip feature?',
+    shortAnswer:
+      'Metrology tools measure the features a fab prints, such as line widths, to keep the process inside its limits. A tool’s own scatter adds to what it sees, so a noisy tool makes a good process look bad. The industry roadmap set the tool’s scatter at a fixed fraction of the allowed variation: one fifth for line widths. At that ratio the tool barely widens what it measures.',
+    predictions: [
+      {
+        prompt: 'The 2001 roadmap allowed 6.5 nm of variation in transistor gate width and asked for a precision-to-tolerance ratio of 0.2. How precise did the measuring tool need to be?',
+        options: ['6.5 nm', '1.3 nm', '0.13 nm'],
+        answer: 1,
+        reveal: '0.2 × 6.5 nm = 1.3 nm, the figure the roadmap gives for line-width tools that year.',
+      },
+      {
+        prompt: 'The real gates vary by 6.5 nm and the tool adds 1.3 nm of its own scatter. How much wider does the measured spread look?',
+        options: ['About 2% wider', 'About 20% wider', 'About 40% wider'],
+        answer: 0,
+        reveal: 'Independent scatter adds as squares: √(6.5² + 1.3²) ≈ 6.63 nm, only 2% wider. A tool as noisy as the process would make it look 41% wider.',
+      },
+    ],
+    worked: {
+      title: 'Tool scatter against process variation',
+      steps: [
+        'Precision-to-tolerance ratio = tool precision ÷ allowed variation, set at 0.2 for line widths.',
+        '2001: 6.5 nm allowed, so the tool needs 1.3 nm. 2007: 2.5 nm allowed, so 0.5 nm.',
+        'Measured spread = √(process² + tool²) = √(6.5² + 1.3²) ≈ 6.63 nm.',
+        'With a tool as noisy as the process, √(6.5² + 6.5²) ≈ 9.19 nm, 41% wider than the truth.',
+      ],
+      result: 'Keeping the tool at a fifth of the budget means what the fab sees is almost what it makes.',
+    },
+    established: [
+      'The 2001 International Technology Roadmap for Semiconductors metrology chapter defines the precision-to-tolerance ratio as relating a tool’s measurement variation to the product’s specification limits, and uses 0.2 for line-width tools and 0.1 for overlay.',
+      'Its table gives gate width control of 6.5 nm and line-width tool precision of 1.3 nm (3 sigma) for 2001, falling to 2.5 nm and 0.5 nm by 2007.',
+    ],
+    illustrative: [
+      'Adding the two as squares assumes the tool’s errors are independent of the real variation, the usual statistical simplification.',
+      'The roadmap numbers are from 2001 and are used for the arithmetic, not as today’s specifications.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: a tiltmeter on a volcano must wobble far less than the swelling it watches for, or its own noise will look like the mountain moving.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Every yield chart and control limit behind an AI chip rests on measurements, so a noisy tool would trigger false alarms or hide real drift.',
+        href: '/knowledge/concepts/yield-learning-and-statistical-process-control',
+        linkLabel: 'Yield and process control',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Inspection tools look for defects rather than measuring sizes.',
+        href: '/knowledge/equipment/optical-patterned-wafer-inspection-system',
+        linkLabel: 'Wafer inspection',
+      },
+    ],
+    sources: [
+      {
+        id: 'itrs-2001-metrology',
+        title: 'International Technology Roadmap for Semiconductors 2001: Metrology',
+        publisher: 'Semiconductor Industry Association, 2001',
+        url: 'https://www.semiconductors.org/wp-content/uploads/2018/08/2001Met.pdf',
+        supports: 'The precision-to-tolerance definition, the 0.2 and 0.1 ratios, and the gate control and tool precision figures for 2001 to 2007.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

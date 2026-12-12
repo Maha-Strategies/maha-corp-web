@@ -266,6 +266,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'High-NA EUV: Finer Lines, Half the Field',
     description: 'Raising numerical aperture from 0.33 to 0.55 prints lines 1.7 times finer and 2.9 times more transistors, but each exposure covers half the area.',
   },
+  '/knowledge/concepts/semiconductor-metrology-and-defect-inspection': {
+    title: 'Semiconductor Metrology: How Precise Must Tools Be?',
+    description: 'A line-width tool may scatter only a fifth of the allowed variation. Worked numbers: 6.5 nm allowed needs 1.3 nm precision, and why that is enough.',
+  },
 }
 
 export function searchClickCopy(path: string) {

@@ -291,4 +291,11 @@ test('worked figures in the lessons are right', () => {
     assert.equal((0.55 / 0.33).toFixed(2), '1.67')
     assert.equal(((0.55 / 0.33) ** 2).toFixed(1), '2.8')
   }
+  // batch 24
+  assert.equal((0.2 * 6.5).toFixed(1), '1.3')
+  assert.equal((0.2 * 2.5).toFixed(1), '0.5')
+  assert.equal(Math.hypot(6.5, 1.3).toFixed(2), '6.63')
+  assert.equal(((Math.hypot(6.5, 1.3) / 6.5 - 1) * 100).toFixed(0), '2')
+  assert.equal(Math.hypot(6.5, 6.5).toFixed(2), '9.19')
+  assert.equal(((Math.hypot(6.5, 6.5) / 6.5 - 1) * 100).toFixed(0), '41')
 })
