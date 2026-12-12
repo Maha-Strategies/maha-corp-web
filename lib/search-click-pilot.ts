@@ -242,6 +242,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Wire Bonding vs Flip Chip: Why Big Chips Use Bumps',
     description: 'Wire-bond pads fit only around a chip’s edge. Worked numbers: 125 pads on a 5 mm chip at 160 µm pitch, against 961 sites for a bump grid.',
   },
+  '/knowledge/equipment/blade-and-laser-dicing-singulation-system': {
+    title: 'Wafer Dicing: How Many Chips the Cuts Cost',
+    description: 'Why a 300 mm wafer holds about 640 chips of 10 mm, and why narrowing the streets between chips from 80 to 20 µm adds 12% more small chips.',
+  },
 }
 
 export function searchClickCopy(path: string) {

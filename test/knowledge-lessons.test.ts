@@ -238,4 +238,19 @@ test('worked figures in the lessons are right', () => {
   assert.equal((4 * 10000) / 160, 250)
   assert.equal(Math.floor(10000 / 160) ** 2, 3844)
   assert.equal(Math.round(3844 / 250), 15)
+  // batch 19
+  {
+    const gross = (side: number, streetUm: number) => {
+      const S = (side + streetUm / 1000) ** 2
+      return (Math.PI * 150 ** 2) / S - (Math.PI * 300) / Math.sqrt(2 * S)
+    }
+    assert.equal(Math.round(gross(10, 0)), 640)
+    assert.equal(Math.round((Math.PI * 150 ** 2) / 100), 707)
+    assert.equal(Math.round(gross(10, 80)), 630)
+    assert.equal(Math.round(gross(10, 20)), 638)
+    assert.equal(Math.round(gross(1, 80)), 59985)
+    assert.equal(Math.round(gross(1, 20)), 67288)
+    assert.equal((((gross(1, 20) - gross(1, 80)) / gross(1, 80)) * 100).toFixed(0), '12')
+    assert.equal((((gross(10, 20) - gross(10, 80)) / gross(10, 80)) * 100).toFixed(1), '1.3')
+  }
 })

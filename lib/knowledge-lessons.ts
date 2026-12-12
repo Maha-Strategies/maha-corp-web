@@ -3783,6 +3783,81 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/equipment/blade-and-laser-dicing-singulation-system',
+    question: 'How many chips are lost to the cuts between them?',
+    shortAnswer:
+      'A dicing system cuts a finished wafer into separate chips, along streets left between them. A saw blade needs a wider street than stealth dicing, where a laser weakens the silicon from inside and the chips are pulled apart. For large chips the street costs little, but for small chips it can cost one wafer in ten.',
+    predictions: [
+      {
+        prompt: 'About how many 10 mm × 10 mm chips fit on a 300 mm wafer, allowing for the curved edge?',
+        options: ['About 640', 'About 707', 'About 900'],
+        answer: 0,
+        reveal: 'Wafer area ÷ chip area is about 707, but partial chips at the edge are lost. The edge-corrected formula gives about 640.',
+      },
+      {
+        prompt: 'Streets shrink from 80 µm to 20 µm. Which chips gain more?',
+        options: ['10 mm chips', '1 mm chips', 'Both gain the same share'],
+        answer: 1,
+        reveal: '10 mm chips gain about 1.3%. 1 mm chips gain about 12%, because the street is a much bigger share of each small chip’s pitch.',
+      },
+    ],
+    worked: {
+      title: 'Gross dies on a 300 mm wafer',
+      steps: [
+        'Formula: dies ≈ π(d/2)² ÷ S − π·d ÷ √(2S), with d the wafer diameter and S the area of one chip plus its share of street.',
+        '10 mm chips, no street: 70,686 ÷ 100 − 942.5 ÷ 14.14 ≈ 707 − 67 ≈ 640.',
+        'Add an 80 µm street: pitch 10.08 mm, about 630 dies. A 20 µm street gives about 638, 8 more.',
+        '1 mm chips: about 59,985 dies with 80 µm streets and about 67,288 with 20 µm, over 7,000 more.',
+      ],
+      result: 'The narrower the street, the more chips per wafer, and the gain grows as chips get smaller.',
+    },
+    established: [
+      'AnySilicon gives the gross-die formula with an edge correction, its 300 mm example of about 706 dies of 10 × 10 mm before edge loss, and notes that ignoring scribe lines can overstate the count by 5 to 10%.',
+      'DISCO says stealth dicing forms a modified layer inside the wafer with a focused laser, separates dies by expanding the tape, allows a narrow kerf and smaller streets, is dry, and is expected to raise the number of dies per wafer.',
+    ],
+    illustrative: [
+      'The 80 µm and 20 µm street widths are round numbers for the comparison, not figures from DISCO or any fab.',
+      'The formula ignores the wafer’s edge exclusion zone, test structures and notch, so real counts are lower.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: paths between plots on a hillside cost little when the plots are large, but a dense grid of small plots can lose much of its ground to paths.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Large AI chips lose more to the curved wafer edge than to streets, which is one more reason to split them into smaller chiplets.',
+        href: '/knowledge/suppliers/kla',
+        linkLabel: 'Why big chips yield less',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'After dicing, each chip is picked up and placed in its package.',
+        href: '/knowledge/equipment/die-attach-flip-chip-and-thermocompression-bonder',
+        linkLabel: 'Die bonders',
+      },
+    ],
+    sources: [
+      {
+        id: 'anysilicon-die-per-wafer',
+        title: 'Die per wafer formula and calculators',
+        publisher: 'AnySilicon',
+        url: 'https://anysilicon.com/die-per-wafer-formula-free-calculators',
+        supports: 'The gross-die formula with edge correction, the 300 mm and 10 × 10 mm example, and the effect of ignoring scribe lines.',
+      },
+      {
+        id: 'disco-stealth-dicing',
+        title: 'Stealth Dicing',
+        publisher: 'DISCO',
+        url: 'https://disco.co.jp/eg/solution/library/laser/stealth.html',
+        supports: 'Internal laser modification, tape expansion, narrow kerf and street reduction, a dry process, and more dies per wafer.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {
