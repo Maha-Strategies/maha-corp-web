@@ -4001,6 +4001,81 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/processes/ic-design-to-tapeout',
+    question: 'How much of each clock tick is left for the chip’s logic?',
+    shortAnswer:
+      'Before a design is released to make masks, every path between two flip-flops must fit inside one clock tick. Part of each tick is spent by the flip-flops themselves, and that part does not shrink when the clock speeds up. So a faster clock squeezes the time left for logic much harder than the change in clock speed suggests.',
+    predictions: [
+      {
+        prompt: 'A 300 ps clock, a flip-flop output delay of 100 ps and a setup time of 80 ps. How long can the logic between flip-flops take?',
+        options: ['300 ps', '220 ps', '120 ps'],
+        answer: 2,
+        reveal: 'The data must leave one flip-flop, pass the logic and settle before the next clock edge: 300 − 100 − 80 = 120 ps.',
+      },
+      {
+        prompt: 'The clock slows by a third, from 300 ps to 400 ps. How much more time does the logic get?',
+        options: ['About a third more', 'About 83% more', 'Twice as much'],
+        answer: 1,
+        reveal: 'The logic budget goes from 120 ps to 220 ps, 83% more, because the 180 ps spent by the flip-flops stays the same.',
+      },
+    ],
+    worked: {
+      title: 'Setup slack on one path',
+      steps: [
+        'Rule: flip-flop delay + slowest logic delay + setup time must not exceed the clock period.',
+        '100 MHz clock, 10 ns period: 2 ns flip-flop delay, 5 ns slowest logic, 2 ns setup. 10 − 2 − 5 − 2 = 1 ns of slack, so the path passes.',
+        '300 ps clock: 300 − 100 − 80 leaves 120 ps for logic. At 400 ps it leaves 220 ps; at 250 ps only 70 ps.',
+        'Timing signoff repeats this check on every path in the design before the tape-out database is released.',
+      ],
+      result: 'The fixed flip-flop overhead takes a growing share of each tick as clocks get faster.',
+    },
+    established: [
+      'Cornell’s ECE 2300 timing notes give the setup constraint: the flip-flop’s maximum delay plus the slowest logic delay plus the setup time must not exceed the clock period.',
+      'University of Washington’s CSE 371 timing lecture defines setup slack, and uses a 100 MHz example with 2 ns flip-flop output delay, 2 ns setup time and 5 ns slowest data path, and a practice case of a 300 ps clock with 100 ps output delay and 80 ps setup time.',
+    ],
+    illustrative: [
+      'The lecture poses the 300 ps case as a question. The 120 ps answer and the 400 ps and 250 ps variations are worked here, not taken from the slides.',
+      'Real signoff also counts clock skew, wire delay and slow and fast process corners, so actual budgets are tighter.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: if sounding the alarm and reaching the road always takes the same time, a shorter warning loses its spare minutes fastest.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'One reason designers add more parallel units rather than push clocks higher: past a point, fixed overhead takes most of each tick.',
+        href: '/knowledge/processes/advanced-packaging-and-heterogeneous-integration',
+        linkLabel: 'Advanced packaging',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'The released design becomes the patterns written onto photomasks.',
+        href: '/knowledge/equipment/electron-beam-mask-writer',
+        linkLabel: 'Mask writing',
+      },
+    ],
+    sources: [
+      {
+        id: 'cornell-ece2300-timing',
+        title: 'Supplementary Notes: Timing Analysis (ECE 2300)',
+        publisher: 'Cornell University, 2025',
+        url: 'https://web.csl.cornell.edu/courses/ece2300/pdf/timing-analysis-notes.pdf',
+        supports: 'The setup-time constraint and the definition of setup time.',
+      },
+      {
+        id: 'uw-cse371-timing',
+        title: 'CSE 371 Lecture 11: Timing',
+        publisher: 'University of Washington, 2026',
+        url: 'https://courses.cs.washington.edu/courses/cse371/26sp/lectures/11/EECSE371-Sp26-11-Timing.pdf',
+        supports: 'The setup slack definition, the 100 MHz example values and the 300 ps practice case.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

@@ -270,4 +270,10 @@ test('worked figures in the lessons are right', () => {
     assert.equal((shrink(7) - shrink(2.8)).toFixed(1), '12.6')
     assert.equal(((1 - 12.6 / 27.6) * 100).toFixed(0), '54')
   }
+  // batch 21
+  assert.equal(300 - 100 - 80, 120)
+  assert.equal(400 - 100 - 80, 220)
+  assert.equal(250 - 100 - 80, 70)
+  assert.equal(((220 - 120) / 120 * 100).toFixed(0), '83')
+  assert.equal(10 - 2 - 5 - 2, 1)
 })

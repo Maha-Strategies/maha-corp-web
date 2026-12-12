@@ -254,6 +254,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Chip Molding: Why Mold Compound Bends Packages',
     description: 'Cooling 150 °C, 20 mm of mold compound shrinks 36 µm while silicon shrinks 8 µm. Why lower-expansion compounds bend packages less.',
   },
+  '/knowledge/processes/ic-design-to-tapeout': {
+    title: 'IC Design to Tape-Out: Closing Timing on Every Path',
+    description: 'Before tape-out, every path must fit one clock tick. Worked numbers: a 300 ps clock leaves 120 ps for logic, and a 400 ps clock leaves 220 ps.',
+  },
 }
 
 export function searchClickCopy(path: string) {
