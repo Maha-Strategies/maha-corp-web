@@ -258,6 +258,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'IC Design to Tape-Out: Closing Timing on Every Path',
     description: 'Before tape-out, every path must fit one clock tick. Worked numbers: a 300 ps clock leaves 120 ps for logic, and a 400 ps clock leaves 220 ps.',
   },
+  '/knowledge/processes/underfill-molding-and-package-encapsulation': {
+    title: 'Underfill: Why Flip-Chip Solder Bumps Crack',
+    description: 'Heat bends solder bumps under a flip chip, most at the corners. Worked strain numbers, and why underfill made joints last 9 to 89 times longer.',
+  },
 }
 
 export function searchClickCopy(path: string) {

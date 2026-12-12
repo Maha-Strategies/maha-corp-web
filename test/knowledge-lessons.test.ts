@@ -276,4 +276,11 @@ test('worked figures in the lessons are right', () => {
   assert.equal(250 - 100 - 80, 70)
   assert.equal(((220 - 120) / 120 * 100).toFixed(0), '83')
   assert.equal(10 - 2 - 5 - 2, 1)
+  // batch 22
+  {
+    const strain = (dMm: number) => (1 * dMm * (17 - 2.8) * 1e-6 * 100) / (2 * 0.1)
+    assert.equal((strain(5) * 100).toFixed(2), '3.55')
+    assert.equal((strain(10) * 100).toFixed(1), '7.1')
+    assert.equal((strain(10) / strain(5)).toFixed(0), '2')
+  }
 })

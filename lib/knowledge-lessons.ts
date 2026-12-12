@@ -4076,6 +4076,81 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/processes/underfill-molding-and-package-encapsulation',
+    question: 'Why do tiny solder bumps crack, and how does underfill stop it?',
+    shortAnswer:
+      'A flip chip sits on solder bumps above a board that expands several times more than silicon. Each time the device heats and cools, the bumps are bent sideways, most of all at the chip’s corners, and they slowly fatigue. Underfill is an epoxy flowed into the gap under the chip. It bonds chip and board together so the bumps no longer take the whole strain, and in published tests joints lasted 9 to 89 times longer.',
+    predictions: [
+      {
+        prompt: 'A chip twice as wide sits on the same board and bumps. What happens to the strain on its corner bumps?',
+        options: ['It stays the same', 'It doubles', 'It quadruples'],
+        answer: 1,
+        reveal: 'Strain grows in step with the distance from the chip’s centre to the bump, so a chip twice as wide doubles it at the corners.',
+      },
+      {
+        prompt: 'In published flip-chip thermal cycling tests, how much longer did solder joints last with underfill?',
+        options: ['About 10% longer', 'About twice as long', 'From 9 to 89 times longer'],
+        answer: 2,
+        reveal: 'A University of Maryland review of the published data found life multiplied by at least 9 and up to 89, with other work reporting more than 200.',
+      },
+    ],
+    worked: {
+      title: 'Corner bump strain without underfill',
+      steps: [
+        'Engelmaier’s estimate: strain = F × D × Δα × ΔT ÷ (2h), with D the distance from the chip’s centre and h the bump height.',
+        'Silicon at 2.8 ppm per °C on an FR4 board at 17 gives Δα = 14.2 ppm per °C.',
+        'With F = 1, a 100 °C swing and 0.1 mm bumps: at D = 5 mm, 5 × 14.2 × 10⁻⁶ × 100 ÷ 0.2 = 3.55%.',
+        'At D = 10 mm the strain is 7.1%, twice as much, on every single cycle.',
+      ],
+      result: 'Bigger chips strain their corner bumps harder, which is why large flip chips rely on underfill.',
+    },
+    established: [
+      'Serebreni’s 2019 University of Maryland dissertation gives Engelmaier’s strain estimate, F × D × Δα × ΔT ÷ 2h, and reports that published flip-chip data show underfill multiplying fatigue life by at least 9 and up to 89, with others reporting more than 200. It also notes the gain rises sharply for underfills with expansion below about 30 ppm per °C.',
+      'Semiconductor Engineering gives silicon’s expansion as 2.8 ppm per °C and FR4 boards as 14 to 17.',
+    ],
+    illustrative: [
+      'F = 1, a 100 °C swing and 0.1 mm bump height are round numbers chosen for the sum, not values from either source.',
+      'The estimate is first-order. Real joints also depend on solder alloy, pad design and how fast the temperature changes.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: a long bridge deck on stiff pillars would crack them as it expands, so engineers add joints and bearings. Underfill does the opposite, gluing everything so no single joint takes the movement.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'AI packages are among the widest flip-chip assemblies made, so their corner bumps sit far from the centre and need underfill to survive heating and cooling.',
+        href: '/knowledge/processes/wire-bonding-and-flip-chip-interconnect',
+        linkLabel: 'Wire bonding vs flip chip',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'The molding compound around the chip brings its own expansion mismatch.',
+        href: '/knowledge/equipment/semiconductor-encapsulation-and-molding-system',
+        linkLabel: 'Chip molding',
+      },
+    ],
+    sources: [
+      {
+        id: 'serebreni-umd-2019',
+        title: 'A Thermomechanical Fatigue Life Prediction Methodology for Ball Grid Array Components with Reworkable Underfill',
+        publisher: 'University of Maryland (M. Serebreni, doctoral dissertation), 2019',
+        url: 'https://core.ac.uk/download/231817988.pdf',
+        supports: 'Engelmaier’s strain estimate, the 9 to 89 times fatigue life gain from underfill in published flip-chip data, and the effect of underfill expansion.',
+      },
+      {
+        id: 'semiengineering-warpage-underfill',
+        title: 'Controlling Warpage In Advanced Packages',
+        publisher: 'Semiconductor Engineering (Laura Peters), 2024',
+        url: 'https://semiengineering.com/controlling-warpage-in-advanced-packages',
+        supports: 'Expansion figures for silicon and FR4 boards.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {
