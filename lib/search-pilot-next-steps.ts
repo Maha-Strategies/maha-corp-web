@@ -3,7 +3,9 @@ import { searchClickCopy } from './search-click-pilot.ts'
 
 export function pilotNextSteps(path: string) {
   if (!searchClickCopy(path)) return null
-  const documentPage = path.startsWith('/guides/') || path.startsWith('/knowledge/religion/')
+  // Maths lessons show the self-service $49 MPS Document Preflight instead of the
+  // $250 dossier, whose public checkout is disabled (owner's choice, Dec 12 2026).
+  const documentPage = path.startsWith('/guides/') || path.startsWith('/knowledge/religion/') || path.startsWith('/knowledge/mathematics/')
   const free = EVIDENCE_COMMERCIAL_OFFERS.evidencePreflight
   const paid = documentPage ? EVIDENCE_COMMERCIAL_OFFERS.mpsDocumentPreflight : EVIDENCE_COMMERCIAL_OFFERS.verifiedEvidenceDossier
   return {
