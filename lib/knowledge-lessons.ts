@@ -4437,6 +4437,80 @@ export const KNOWLEDGE_LESSONS: readonly KnowledgeLesson[] = [
       },
     ],
   },
+  {
+    path: '/knowledge/robotics/frames-and-units',
+    question: 'What goes wrong when a robot number arrives without its frame and unit?',
+    shortAnswer:
+      'The number can be right and still point the robot the wrong way. In the ROS convention a robot body uses x forward, y left and z up, but a camera’s optical frame uses z forward, x right and y down. Read one as the other and a point 2 metres ahead becomes a point 2 metres up. Units fail the same way: NASA’s Mars Climate Orbiter was lost in 1999 when one program worked in pound-force and another assumed newtons.',
+    predictions: [
+      {
+        prompt: 'A camera reports an object at optical-frame coordinates x = 0.3, y = 0.1, z = 2 (metres). Where is it relative to the robot body (x forward, y left, z up)?',
+        options: ['2 m up', '2 m ahead, 0.3 m to the right, 0.1 m down', '0.3 m ahead'],
+        answer: 1,
+        reveal: 'Optical z is body forward, optical x is body right and optical y is body down, so the body coordinates are (2, −0.3, −0.1).',
+      },
+      {
+        prompt: 'One pound-force is about 4.45 newtons. If software writes thrust figures in pound-force and the reader assumes newtons, how far off is every figure?',
+        options: ['About 4.45 times too small', 'About 4.45 times too large', 'Off by a constant 4.45'],
+        answer: 0,
+        reveal: 'A figure of 10 in pound-force units means about 44.5 N, but a reader assuming newtons takes it as 10 N, so every figure reads about 4.45 times too small.',
+      },
+    ],
+    worked: {
+      title: 'One point, two frames; one figure, two units',
+      steps: [
+        'Optical point (0.3, 0.1, 2) m. Body x = optical z = 2. Body y = −optical x = −0.3. Body z = −optical y = −0.1.',
+        'Read without conversion, the same numbers say 0.3 m forward, 0.1 m left and 2 m up.',
+        'Units: 10 pound-force seconds ≈ 44.5 newton-seconds, so treating it as 10 newton-seconds understates the impulse by a factor of about 4.45.',
+        'Mars Climate Orbiter was meant to pass 226 km above Mars and was later estimated to have come within about 57 km.',
+      ],
+      result: 'Attach the frame and unit to every value, and convert explicitly, before any two records are combined.',
+    },
+    established: [
+      'ROS REP 103 sets SI units (metres, kilograms, seconds, radians, newtons) and body axes of x forward, y left and z up, with camera frames carrying an “_optical” suffix using z forward, x right and y down. It prefers quaternions for rotations and discourages Euler angles, which have 24 valid conventions.',
+      'A NASA safety message on the Mars Climate Orbiter (lost September 23, 1999) states that ground navigation software calculated in pounds force, raising figures by a factor of 4.45, while other software assumed metric units, and that the planned 226 km insertion altitude became about 57 km.',
+    ],
+    illustrative: [
+      'The camera point and the 10 pound-force-second impulse are made-up values chosen to show the arithmetic.',
+    ],
+    connections: [
+      {
+        kind: 'mountain',
+        title: 'On the mountain',
+        text: 'A loose comparison: a GPS station on the volcano reports ground movement east, north and up, and a tilt reading in another frame means nothing until the two are put on the same axes.',
+      },
+      {
+        kind: 'ai-infrastructure',
+        title: 'In AI infrastructure',
+        text: 'Robot learning models train on logs from many sensors, and a log whose frames or units were guessed teaches the model the wrong motion.',
+        href: '/knowledge/physical-ai/simulation-and-domain-randomization',
+        linkLabel: 'Simulation and domain randomization',
+      },
+      {
+        kind: 'next',
+        title: 'Next lesson',
+        text: 'Once frames and units agree, the next question is how the remaining measurement errors add up.',
+        href: '/knowledge/mathematics/uncertainty-propagation',
+        linkLabel: 'Uncertainty propagation',
+      },
+    ],
+    sources: [
+      {
+        id: 'ros-rep-103',
+        title: 'REP 103: Standard Units of Measure and Coordinate Conventions',
+        publisher: 'ROS Enhancement Proposals',
+        url: 'https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst',
+        supports: 'SI units, body axes, camera optical axes and the preferred order for rotation representations.',
+      },
+      {
+        id: 'nasa-mco-safety-message',
+        title: 'The Mars Climate Orbiter Mishap',
+        publisher: 'NASA Office of Safety and Mission Assurance, safety message, 2009',
+        url: 'https://sma.nasa.gov/docs/default-source/safety-messages/safetymessage-2009-08-01-themarsclimateorbitermishap.pdf',
+        supports: 'The pound-force versus newton mismatch, the factor of 4.45, the 226 km planned and about 57 km estimated altitude, and the date the signal was lost.',
+      },
+    ],
+  },
 ]
 
 export function knowledgeLesson(path: string) {

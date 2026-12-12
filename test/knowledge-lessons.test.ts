@@ -309,4 +309,9 @@ test('worked figures in the lessons are right', () => {
   assert.equal((118 / 33).toFixed(1), '3.6')
   assert.equal(12 / 2, 6)
   assert.equal((4.2 / 3.2).toFixed(1), '1.3')
+  // batch 27
+  const optical = { x: 0.3, y: 0.1, z: 2 }
+  assert.deepEqual([optical.z, -optical.x, -optical.y], [2, -0.3, -0.1])
+  assert.equal((10 * 4.448).toFixed(1), '44.5')
+  assert.ok(knowledgeLesson('/knowledge/robotics/frames-and-units'))
 })

@@ -278,6 +278,10 @@ export const SEARCH_CLICK_PILOT: Readonly<Record<string, { title: string; descri
     title: 'Nanoparticle Batch-to-Batch Variability, in Numbers',
     description: 'Across 46 batches, one silica’s reactive-oxygen reading swung 12-fold while sizes stayed within 3.6-fold. Why one batch is not the material.',
   },
+  '/knowledge/robotics/frames-and-units': {
+    title: 'Robot Frames and Units: How a Right Number Goes Wrong',
+    description: 'Read a camera frame as the body frame and 2 m ahead becomes 2 m up. Mix pound-force and newtons and every figure is 4.45 times off.',
+  },
 }
 
 export function searchClickCopy(path: string) {

@@ -2,6 +2,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ROBOTICS_ARTICLES, ROBOTICS_PATH, ROBOTICS_SOURCES } from '@/lib/robotics-knowledge'
 import { roboticsSummary } from '@/lib/robotics-evidence'
+import { KnowledgeLessonBlock, lessonJsonLd } from '@/components/knowledge/KnowledgeLessonBlock'
+import { knowledgeLesson } from '@/lib/knowledge-lessons'
+import { searchClickMetadata } from '@/lib/search-click-pilot'
+import { MAHA_SITE_URL } from '@/lib/entity'
 
 const special = { 'evidence-package': 'Robotics evidence-package specification', 'pick-place-example': 'A reproducible grid-world pick-and-place experiment' }
 export const dynamicParams = false
@@ -14,15 +18,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = article?.title ?? special[slug as keyof typeof special]
   const description = article?.answer ?? 'Inspect a bounded, synthetic robotics evidence contract and its replay limits.'
   const canonical = `https://www.mahastrategies.com${ROBOTICS_PATH}/${slug}`
-  return { title: `${title} | Maha Strategies`, description, alternates: { canonical }, openGraph: { type: 'article', title, description, url: canonical, siteName: 'Maha Strategies' } }
+  return searchClickMetadata(`${ROBOTICS_PATH}/${slug}`, { title: `${title} | Maha Strategies`, description, alternates: { canonical }, openGraph: { type: 'article', title, description, url: canonical, siteName: 'Maha Strategies' } })
 }
 export default async function RoboticsArticlePage({ params }: Props) {
   const { slug } = await params
   const article = ROBOTICS_ARTICLES.find(a => a.slug === slug)
   if (!article && !Object.hasOwn(special, slug)) notFound()
+  const lesson = article ? knowledgeLesson(`${ROBOTICS_PATH}/${slug}`) : undefined
   return <main className="mx-auto max-w-3xl space-y-8 px-6 py-12 leading-relaxed">
     <nav aria-label="Breadcrumb"><a className="underline" href={ROBOTICS_PATH}>Robotics evidence and evaluation</a></nav>
     <header><p>Robotics evidence guide · automated editorial preparation, not expert review</p><h1 className="text-3xl font-semibold">{article?.title ?? special[slug as keyof typeof special]}</h1></header>
+    {lesson ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(lessonJsonLd(lesson, MAHA_SITE_URL, article?.title ?? slug)).replace(/</g, '\\u003c') }} /> : null}
+    {lesson ? <KnowledgeLessonBlock lesson={lesson} palette="paper" /> : null}
     {article ? <>
       <p className="text-lg">{article.answer}</p>
       <section><h2 className="text-xl font-semibold">Evidence and interpretation</h2><p>{article.explanation}</p></section>
