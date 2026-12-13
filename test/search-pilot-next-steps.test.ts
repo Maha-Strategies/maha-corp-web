@@ -29,7 +29,8 @@ test('all displayed offer details derive from the commercial registry', () => {
 
 test('context distinguishes document triage from source-inspection scoping', () => {
   assert.equal(pilotNextSteps('/knowledge/religion/textual-authority')!.offers[1].id, 'mps-preflight')
-  assert.equal(pilotNextSteps('/knowledge/mathematics/gamma-function')!.offers[1].id, 'verified-evidence-dossier')
+  assert.equal(pilotNextSteps('/knowledge/mathematics/gamma-function')!.offers[1].id, 'mps-preflight')
+  assert.doesNotMatch(pilotNextSteps('/knowledge/mathematics/gamma-function')!.offers[1].action, /purchase unavailable/)
   assert.match(pilotNextSteps('/knowledge/astrology/calculations/placidus-houses')!.resource.href, /calculations$/)
 })
 

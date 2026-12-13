@@ -8,7 +8,7 @@ function safeJsonLd(value: unknown) {
   return JSON.stringify(value).replace(/</g, '\\u003c')
 }
 
-export default function FederationReleasedPage({ page }: { page: PublishedFederationPage }) {
+export default function FederationReleasedPage({ page, children }: { page: PublishedFederationPage; children?: React.ReactNode }) {
   const jsonLd = { ...page.structuredData, headline: page.title, url: page.canonicalUrl, mainEntity: page.boundedAnswers.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) }
   const mythologySiblings = mythologySubjectSiblings(page.path)
   return (
@@ -44,6 +44,7 @@ export default function FederationReleasedPage({ page }: { page: PublishedFedera
             <h2>Questions this page can answer</h2>
             {page.boundedAnswers.map((item) => <div key={item.question}><p className={styles.question}>{item.question}</p><p>{item.answer}</p></div>)}
           </section>
+          {children}
         </article>
         <aside className={styles.aside}>
           {mythologySiblings.length > 0 && <div className={styles.card}>
