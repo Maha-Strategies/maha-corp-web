@@ -1,3 +1,4 @@
+import { monitoredWorkflows } from './monitor-workflows.ts'
 import type { DoctorReport } from './doctor.ts'
 import { INTENTIONALLY_UNINDEXED_OFFERS } from './merchant-catalog.ts'
 import { createHash } from 'node:crypto'
@@ -18,7 +19,9 @@ export function discoveryMonitorMatrix(manifest: unknown, modular?: unknown): { 
   const rows=[...(manifest as {offers:unknown[]}).offers,...(Array.isArray(modular)?modular.map(row=>{
     if(!row||typeof row.id!=='string'||typeof row.path!=='string'||!/^\d+$/.test(row.priceAtomicUSDC))throw Error('Invalid modular monitor row')
     return {id:'modular-'+row.id,status:'active',method:row.method,canonicalResource:ORIGIN+row.path,payment:{protocol:'x402'}}
-  }):[])]
+  }):[]), ...(modular === undefined ? [] : monitoredWorkflows.map(w => ({
+    id: w.id, status: 'active', method: w.method, canonicalResource: ORIGIN + w.path, payment: {protocol:'x402'},
+  })))]
   for (const raw of rows) {
     if (!raw || typeof raw !== 'object') throw new Error('Invalid manifest offer')
     const row = raw as Record<string, unknown>

@@ -112,7 +112,7 @@ test('incident shell suppresses an exact repeat but posts new evidence, with no 
 })
 test('dependency-free inventory still runs from a fresh directory after fingerprint imports change',async()=>{
  const dir=await mkdtemp('/private/tmp/maha-drift-clean-inventory-')
- for(const file of ['scripts/x402-discovery-inventory.ts','lib/x402/discovery-monitor.ts','lib/x402/merchant-catalog.ts']){
+ for(const file of ['scripts/x402-discovery-inventory.ts','lib/x402/discovery-monitor.ts','lib/x402/merchant-catalog.ts','lib/x402/monitor-workflows.ts']){
   await mkdir(dirname(dir+'/'+file),{recursive:true});await cp(file,dir+'/'+file)
  }
  await writeFile(dir+'/package.json',JSON.stringify({type:'module'}))
@@ -121,5 +121,5 @@ test('dependency-free inventory still runs from a fresh directory after fingerpr
  await writeFile(dir+'/legacy.json',JSON.stringify(legacy));await writeFile(dir+'/modular.json',JSON.stringify(modular))
  await writeFile(dir+'/run.mjs',`import {readFile} from 'node:fs/promises';import {loadDiscoveryInventory} from './scripts/x402-discovery-inventory.ts';const r=await loadDiscoveryInventory(async url=>Response.json(JSON.parse(await readFile(String(url).endsWith('/x402.json')?'modular.json':'legacy.json','utf8'))));console.log(JSON.stringify({offers:r.include.flatMap(x=>x.offers).length,batches:r.include.length}));`)
  const result=JSON.parse(execFileSync(process.execPath,['run.mjs'],{cwd:dir,encoding:'utf8'}))
- assert.deepEqual(result,{offers:1001,batches:21})
+ assert.deepEqual(result,{offers:1156,batches:24})
 })

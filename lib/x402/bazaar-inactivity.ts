@@ -1,27 +1,8 @@
 import { CANARY_STALE_AFTER_DAYS } from './bazaar-canary.ts'
 import type { BazaarResource } from './discovery-payment-recipe.ts'
 
-/**
- * Bazaar removes a listing after 30 days without a settlement. The canary
- * exists to stay ahead of that for Context Compression; see
- * docs/production-x402-canary.md.
- */
+/** Legacy name: a local review window, not a confirmed Coinbase eviction deadline. */
 export const BAZAAR_REMOVAL_AFTER_DAYS = 30
-
-/**
- * Lead times, expressed as days of margin left rather than days elapsed.
- *
- * `warn` is a fortnight of margin: enough for a human to notice, get an
- * authorization, and dispatch a refresh without the request becoming urgent.
- * `urgent` is a working week, which is the point at which waiting for the next
- * scheduled check is no longer safe.
- *
- * Both are margins, not deadlines. An offer the canary covers should never
- * reach `urgent` on its own -- the canary settles at
- * CANARY_STALE_AFTER_DAYS, leaving more margin than `urgent` allows -- so an
- * automated offer in that band means the automation is broken, which is a
- * different and more serious report than the same band on a manual offer.
- */
 export const INACTIVITY_WARN_DAYS_REMAINING = 14
 export const INACTIVITY_URGENT_DAYS_REMAINING = 7
 
@@ -40,6 +21,7 @@ export type OfferInactivity = {
     | 'last_call_missing'
     | 'within_margin'
     | 'margin_low'
+    | 'listed_past_review_window'
     | 'margin_critical'
     | 'automation_should_have_fired'
   lastCalledAt: string | null
@@ -116,6 +98,7 @@ export function assessOfferInactivity(
     daysRemaining: Number(daysRemaining.toFixed(3)),
   }
 
+  if (daysRemaining <= 0) return { ...observed, daysRemaining: 0, level: 'warn', reason: 'listed_past_review_window' }
   if (daysRemaining <= INACTIVITY_URGENT_DAYS_REMAINING) {
     return {
       ...observed,

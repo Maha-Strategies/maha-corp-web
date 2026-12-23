@@ -94,13 +94,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm install --global npm@11.17.0
+      - run: npm ci --ignore-scripts
 
-      - name: Verify public ledger freshness
-        id: health
-        if: always()
-        run: node --experimental-strip-types scripts/check-x402-settlement-health.ts
-
+      # ledger-health independently checks every configured network on every run.
+      # Do not report one chain's lag as a scan failure on all other chains.
       - name: Scan configured chain for settlements
         id: watch
         if: ${{ !cancelled() }}
@@ -129,25 +127,24 @@ jobs:
         if: ${{ always() && !cancelled() }}
         uses: actions/github-script@v8
         env:
-          HEALTH_OUTCOME: ${{ steps.health.outcome }}
           WATCH_OUTCOME: ${{ steps.watch.outcome }}
           NETWORK_NAME: ${{ matrix.name }}
         with:
           script: |
             const label = `x402-settlement-monitoring-${process.env.NETWORK_NAME}`;
-            const failed = process.env.HEALTH_OUTCOME !== 'success' || process.env.WATCH_OUTCOME !== 'success';
+            const failed = process.env.WATCH_OUTCOME !== 'success';
             const issues = await github.paginate(github.rest.issues.listForRepo, {
               ...context.repo, state: 'open', labels: label, per_page: 100,
             });
             const issue = issues.find(item => !item.pull_request);
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = `Settlement monitoring requires attention. Public ledger check: ${process.env.HEALTH_OUTCOME}; recent ${process.env.NETWORK_NAME} scan: ${process.env.WATCH_OUTCOME}.\n\nPreserve the previous snapshot. Do not interpret missing scan results as no payments.\n\nRun: ${run}`;
+            const body = `Settlement monitoring requires attention. See the separate ledger health job for freshness. Recent ${process.env.NETWORK_NAME} scan: ${process.env.WATCH_OUTCOME}.\n\nPreserve the previous snapshot. Do not interpret missing scan results as no payments.\n\nRun: ${run}`;
             if (failed && !issue) {
               try { await github.rest.issues.createLabel({ ...context.repo, name: label, color: 'D93F0B' }); }
               catch (error) { if (error.status !== 422) throw error; }
               await github.rest.issues.create({ ...context.repo, title: 'Settlement monitoring degraded', labels: [label], body });
             } else if (!failed && issue) {
-              await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: `Both checks recovered. ${run}` });
+              await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: `Recent transfer scan recovered. ${run}` });
               await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed', state_reason: 'completed' });
             }
 
