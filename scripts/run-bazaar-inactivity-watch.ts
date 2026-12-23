@@ -18,7 +18,8 @@ import {
 } from '../lib/x402/discovery-payment-recipe.ts'
 import { payableOffers } from '../lib/x402/offers.ts'
 import { PRODUCTION_ENDPOINTS } from '../lib/api-v1/production-release.ts'
-import { readMerchantResources, INTENTIONALLY_UNINDEXED_OFFERS } from '../lib/x402/merchant-catalog.ts'
+import { monitoredWorkflows } from '../lib/x402/monitor-workflows.ts'
+import { validateExpectedInventory, readMerchantResources, INTENTIONALLY_UNINDEXED_OFFERS } from '../lib/x402/merchant-catalog.ts'
 
 const SITE_ORIGIN = 'https://www.mahastrategies.com'
 
@@ -44,7 +45,8 @@ function watchList(): Array<{ offerId: string; resource: string; coveredByCanary
       // covered by a human or not at all, and must be reported as such.
       coveredByCanary: resource === MAHA_CONTEXT_RESOURCE,
     }
-  }), ...PRODUCTION_ENDPOINTS.map(e => ({ offerId: 'modular-' + e.id, resource: SITE_ORIGIN + e.path, coveredByCanary: false }))]
+  }), ...PRODUCTION_ENDPOINTS.map(e => ({ offerId: 'modular-' + e.id, resource: SITE_ORIGIN + e.path, coveredByCanary: false })),
+    ...monitoredWorkflows.map(w => ({ offerId: w.id, resource: SITE_ORIGIN + w.path, coveredByCanary: false }))]
 }
 
 async function fetchMerchantResources(fetchImpl: typeof fetch): Promise<BazaarResource[]> {
@@ -60,7 +62,7 @@ function line(report: OfferInactivity): string {
   const payers = report.uniquePayersL30Days ?? 'unknown'
   const coverage = report.coveredByCanary ? 'canary-covered' : 'manual refresh only'
   return `[${report.level.toUpperCase()}] ${report.offerId} (${report.reason})\n`
-    + `    last settled ${age}, ${left} before removal at ${BAZAAR_REMOVAL_AFTER_DAYS}d\n`
+    + `    last recorded call ${age}, ${left} to internal review at ${BAZAAR_REMOVAL_AFTER_DAYS}d\n`
     + `    l30d: ${calls} calls, ${payers} unique payers · ${coverage}\n`
     + `    ${report.resource}`
 }
@@ -79,7 +81,9 @@ export async function runInactivityWatch(nowMs: number = Date.now(), fetchImpl: 
   notRequestedOfferIds: string[]
 }> {
   const resources = await fetchMerchantResources(fetchImpl)
-  const reports = watchList().map((offer) =>
+  const inventory = watchList()
+  validateExpectedInventory(inventory.map(o => o.resource))
+  const reports = inventory.map((offer) =>
     assessOfferInactivity(offer, findBazaarResource(resources, offer.resource), nowMs))
   return { reports, level: worstLevel(reports), catalogueComplete: true, observedResources: resources.length,
     notRequestedOfferIds: payableOffers().filter(offer => INTENTIONALLY_UNINDEXED_OFFERS.has(offer.id)).map(offer => offer.id) }
@@ -95,7 +99,7 @@ async function run(): Promise<void> {
 
   const result = await runInactivityWatch()
   const { reports, level } = result
-  console.log(`Bazaar inactivity watch — removal at ${BAZAAR_REMOVAL_AFTER_DAYS}d, `
+  console.log(`Bazaar inactivity watch — internal review at ${BAZAAR_REMOVAL_AFTER_DAYS}d, `
     + `warn under ${INACTIVITY_WARN_DAYS_REMAINING}d remaining, `
     + `urgent under ${INACTIVITY_URGENT_DAYS_REMAINING}d remaining\n`)
   for (const report of reports) console.log(`${line(report)}\n`)
@@ -116,7 +120,14 @@ async function run(): Promise<void> {
     }, null, 2)}\n`, 'utf8')
   }
 
-  if (shouldFailInactivityWatch(reports, failOnWarn)) process.exitCode = 1
+  const attention = shouldFailInactivityWatch(reports, failOnWarn)
+  // A completed observation is not a failed scan. Keep strict CLI behavior
+  // and escalate findings separately in CI. Malformed timestamps stay fatal.
+  if (process.env.GITHUB_OUTPUT) {
+    await writeFile(process.env.GITHUB_OUTPUT, 'attention=' + attention + '\n', { flag: 'a' })
+  }
+  if (reports.some(r => r.reason === 'last_call_missing')
+    || (attention && (failOnWarn || !process.env.GITHUB_OUTPUT))) process.exitCode = 1
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

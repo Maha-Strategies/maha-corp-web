@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { describeDiscoveryDrift, MAX_DRIFT_PATHS } from '../lib/x402/discovery-drift-details.ts'
 import { discoveryEvidenceFingerprint } from '../lib/x402/discovery-monitor.ts'
 import { readFile, mkdtemp, mkdir, writeFile, cp } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 
 const base = {scheme:'exact',network:'eip155:8453',asset:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',payTo:'0x'+'1'.repeat(40),amount:'50000',maxTimeoutSeconds:60,extra:{name:'USD Coin',version:'2'}}
@@ -99,7 +100,7 @@ test('incident shell suppresses an exact repeat but posts new evidence, with no 
  const block=source.split('name: Record bounded aggregate incident, not one email per route')[1]
    .split('run: |\n')[1].split('\n      - name: Close only')[0]
  const script=block.split('\n').map(line=>line.startsWith('          ')?line.slice(10):line).join('\n')
- const dir=await mkdtemp('/private/tmp/maha-monitor-notify-test-');await mkdir(dir+'/bin')
+ const dir=await mkdtemp(join(tmpdir(), 'maha-monitor-notify-test-'));await mkdir(dir+'/bin')
  await writeFile(dir+'/bin/gh',`#!/bin/bash\nset -eu\ncase "$1 $2" in\n"issue list") echo 123;;\n"issue view") printf '%s' "$PREVIOUS_BODY";;\n"issue comment"|"issue create") printf '%s\\n' "$*" >> "$NOTIFICATION_LOG";;\n*) exit 90;;\nesac\n`,{mode:0o700})
  const fingerprint='a'.repeat(64)
  for(const [name,previous,expected] of [['same','<!-- maha-discovery-evidence:'+fingerprint+' -->',false],['changed','<!-- maha-discovery-evidence:'+'b'.repeat(64)+' -->',true]] as const){
@@ -111,8 +112,8 @@ test('incident shell suppresses an exact repeat but posts new evidence, with no 
  }
 })
 test('dependency-free inventory still runs from a fresh directory after fingerprint imports change',async()=>{
- const dir=await mkdtemp('/private/tmp/maha-drift-clean-inventory-')
- for(const file of ['scripts/x402-discovery-inventory.ts','lib/x402/discovery-monitor.ts','lib/x402/merchant-catalog.ts']){
+ const dir=await mkdtemp(join(tmpdir(), 'maha-drift-clean-inventory-'))
+ for(const file of ['scripts/x402-discovery-inventory.ts','lib/x402/discovery-monitor.ts','lib/x402/merchant-catalog.ts','lib/x402/monitor-workflows.ts']){
   await mkdir(dirname(dir+'/'+file),{recursive:true});await cp(file,dir+'/'+file)
  }
  await writeFile(dir+'/package.json',JSON.stringify({type:'module'}))
@@ -121,5 +122,5 @@ test('dependency-free inventory still runs from a fresh directory after fingerpr
  await writeFile(dir+'/legacy.json',JSON.stringify(legacy));await writeFile(dir+'/modular.json',JSON.stringify(modular))
  await writeFile(dir+'/run.mjs',`import {readFile} from 'node:fs/promises';import {loadDiscoveryInventory} from './scripts/x402-discovery-inventory.ts';const r=await loadDiscoveryInventory(async url=>Response.json(JSON.parse(await readFile(String(url).endsWith('/x402.json')?'modular.json':'legacy.json','utf8'))));console.log(JSON.stringify({offers:r.include.flatMap(x=>x.offers).length,batches:r.include.length}));`)
  const result=JSON.parse(execFileSync(process.execPath,['run.mjs'],{cwd:dir,encoding:'utf8'}))
- assert.deepEqual(result,{offers:1001,batches:21})
+ assert.deepEqual(result,{offers:1156,batches:24})
 })

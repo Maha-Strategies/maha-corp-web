@@ -1,3 +1,4 @@
+import { monitoredWorkflows } from '../lib/x402/monitor-workflows.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { encodeAbiParameters, encodeEventTopics } from 'viem'
@@ -55,10 +56,10 @@ test('malformed activity metrics are unavailable, not negative calls or fresh ti
 test('inactivity covers every expected listing on page two and separates deliberately unindexed offers', async () => {
   const expected = payableOffers().filter(offer => !INTENTIONALLY_UNINDEXED_OFFERS.has(offer.id))
   assert.equal(expected.length, 156)
-  const rows = [...expected, ...PRODUCTION_ENDPOINTS].map(offer => ({ resource: origin + offer.path, quality: { lastCalledAt: at, l30DaysTotalCalls: 1, l30DaysUniquePayers: 1 } }))
+  const rows = [...expected, ...PRODUCTION_ENDPOINTS, ...monitoredWorkflows].map(offer => ({ resource: origin + offer.path, quality: { lastCalledAt: at, l30DaysTotalCalls: 1, l30DaysUniquePayers: 1 } }))
   const report = await runInactivityWatch(now, pages(rows))
-  assert.equal(report.catalogueComplete, true); assert.equal(report.observedResources, expected.length + PRODUCTION_ENDPOINTS.length)
-  assert.equal(report.level, 'ok'); assert.equal(report.reports.length, expected.length + PRODUCTION_ENDPOINTS.length)
+  assert.equal(report.catalogueComplete, true); assert.equal(report.observedResources, expected.length + PRODUCTION_ENDPOINTS.length + 155)
+  assert.equal(report.level, 'ok'); assert.equal(report.reports.length, expected.length + PRODUCTION_ENDPOINTS.length + 155)
   assert.equal(report.notRequestedOfferIds.length, 3)
   await assert.rejects(runInactivityWatch(now, pages(rows, (b, offset) => { if (offset) b.resources = [] })))
 })
