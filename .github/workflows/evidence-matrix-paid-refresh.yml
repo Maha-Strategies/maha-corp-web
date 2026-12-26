@@ -1,50 +1,64 @@
 name: Evidence Matrix publisher-funded refresh
+run-name: Standard checkout pilot (3 workflows, 0.557697 USDC max)
 
-# Manual one-time operation only. No schedule, no deployment, no Vercel build.
+# Manual only. The payment job does not run on pushes or retries.
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'PUBLISHER_FUNDED_MATRIX_ONCE_MAX_0_05_USDC'
+        description: 'PUBLISHER_FUNDED_STANDARD_THREE_ONCE_MAX_557697'
         required: true
         type: string
 
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: production-x402-bazaar-canary
   cancel-in-progress: false
+  queue: max
 
 jobs:
-  refresh:
-    if: github.run_attempt == 1
+  workflow-standard-pilot:
+    if: github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && github.ref == 'refs/heads/codex/workflow-standard-pilot-20261226' && inputs.confirmation == 'PUBLISHER_FUNDED_STANDARD_THREE_ONCE_MAX_557697'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 70
     environment: production-x402-canary
     env:
-      BASE_RPC_URL: ${{ vars.BASE_RPC_URL }}
-      MATRIX_REFRESH_CONFIRMATION: ${{ inputs.confirmation }}
-      MATRIX_REFRESH_OUTPUT_PATH: ${{ github.workspace }}/matrix-refresh-evidence.json
+      STANDARD_PILOT_CONFIRMATION: ${{ inputs.confirmation }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Reject repeated dispatches on this one-use branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          first="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/evidence-matrix-paid-refresh.yml/runs?branch=codex%2Fworkflow-standard-pilot-20261226&event=workflow_dispatch&per_page=2" --jq 'if .total_count == 1 then .workflow_runs[0].id else 0 end')"
+          test "$first" = "$GITHUB_RUN_ID"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Test fixed payment boundaries
-        run: node --experimental-strip-types --test test/evidence-matrix-refresh.test.ts
-      - name: Read-only live preflight
-        run: node --experimental-strip-types scripts/run-evidence-matrix-refresh.ts
-      - name: Publisher-funded purchase once
+      - run: npm install --global npm@11.17.0 --ignore-scripts
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --experimental-strip-types --permission '--allow-fs-read=*' --test-isolation=none --test test/workflow-standard-pilot.test.mjs
+      - name: Check 3 fixed inputs, prices and listings without paying
+        run: node --experimental-strip-types scripts/run-workflow-standard-pilot.mjs --plan
+      - name: Skip listed workflows; make at most one payment per missing workflow; verify before continuing
         env:
+          BASE_RPC_URL: ${{ vars.BASE_RPC_URL }}
           X402_BUYER_PRIVATE_KEY: ${{ secrets.X402_BUYER_PRIVATE_KEY }}
-        run: node --experimental-strip-types scripts/run-evidence-matrix-refresh.ts --pay
-      - name: Preserve sanitized settlement evidence
+          STANDARD_PILOT_EVIDENCE: ${{ runner.temp }}/workflow-standard-pilot-evidence.json
+        run: node --experimental-strip-types scripts/run-workflow-standard-pilot.mjs --pay
+      - name: Preserve redacted evidence and encrypted recovery capsules
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: evidence-matrix-refresh-${{ github.run_id }}
-          path: ${{ env.MATRIX_REFRESH_OUTPUT_PATH }}
+          name: standard-pilot-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/workflow-standard-pilot-evidence.json
+            ${{ runner.temp }}/workflow-standard-pilot-evidence.json.encrypted.json
           if-no-files-found: warn
           retention-days: 90
