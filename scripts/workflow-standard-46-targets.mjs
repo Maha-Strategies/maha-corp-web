@@ -1,21 +1,15 @@
-// Manual-only 2026-12-26 proposal. Amounts in millionths of one USDC on Base.
+// The 46-item manifest is for history only. Only the last two rows of Batch 1
+// are eligible for this fresh, separately reviewed dispatch.
 // No substitution or changing the example after approval. No credentials or raw inputs.
 export const CAP = 8284442n
-export const REF = 'refs/heads/codex/workflow-standard-46-20261226'
+export const REF = 'refs/heads/codex/workflow-standard-b1-final-two-20261226'
 export const REPO = 'Maha-Strategies/maha-corp-web'
 export const FILE = 'evidence-matrix-paid-refresh.yml'
-export const SCOPE = 'maha-standard-46/2026-12-26'
+export const SCOPE = 'maha-standard-46/2026-12-26/batch-1-final-two'
 export const WALLET = '0x7b7ff44288fade4a1829aba2584dfceb952146f2'
-export const SIZES = Object.freeze([8,8,8,8,7,7])
-export const LIMITS = Object.freeze([1425536n, 1451870n, 1462121n, 1380922n, 1277187n, 1286806n])
-export const APPROVALS = Object.freeze([
-  "Standard 46 - 1 of 6 - 1.425536 USDC max - once",
-  "Standard 46 - 2 of 6 - 1.451870 USDC max - once",
-  "Standard 46 - 3 of 6 - 1.462121 USDC max - once",
-  "Standard 46 - 4 of 6 - 1.380922 USDC max - once",
-  "Standard 46 - 5 of 6 - 1.277187 USDC max - once",
-  "Standard 46 - 6 of 6 - 1.286806 USDC max - once"
-])
+export const BATCH1_CAP = 1425536n
+export const FINAL_TWO_CAP = 319947n
+export const APPROVALS = Object.freeze(['Batch 1 final two - 0.319947 USDC max - once'])
 // [product, path, atomic price, approved plan digest, RFC 8785 synthetic request digest]
 const fixed = [
   // Group 1
@@ -71,21 +65,22 @@ const fixed = [
   ["workflow-biology-protein-artifact-review-v1","/api/v1/compute/workflows/biology-protein-artifact-review-v1","194996","sha256:c49a97a3e1f6402173bd043fc609f268acf0cf123100aeebcfd8f5204dd10ec2","sha256:ac676d43343d73dd935b987046cc88bf711bc109c9ec2a55ca3ae15ba5fd52d2"],
   ["workflow-biology-dna-record-comparison-v1","/api/v1/compute/workflows/biology-dna-record-comparison-v1","184996","sha256:2dced6a561507e0a34b4c4f51ebc78930b906f8b2e913c1afe67e0a707bd851b","sha256:40fa5e995df0bf4fb6942c98ed288451e5aaf8531dbb7b98e7914f1a90bfa613"],
 ]
-export const TARGETS = Object.freeze(fixed.map(([id,path,amount,planHash,inputHash]) =>
+export const HISTORY_TARGETS = Object.freeze(fixed.map(([id,path,amount,planHash,inputHash]) =>
   Object.freeze({id,path,amount,planHash,inputHash})))
 export const amountOf = rows => rows.reduce((n,e)=>n+BigInt(e.amount),0n)
-if (TARGETS.length!==46 || ['id','path','amount'].some(f=>new Set(TARGETS.map(e=>e[f])).size!==46)
-  || TARGETS.some(t=>!/^workflow-[a-z0-9-]+$/.test(t.id)||!/^\/api\/v1\/[a-z]+\/workflows\/[a-z0-9-]+$/.test(t.path)
+if (HISTORY_TARGETS.length!==46 || ['id','path','amount'].some(f=>new Set(HISTORY_TARGETS.map(e=>e[f])).size!==46)
+  || HISTORY_TARGETS.some(t=>!/^workflow-[a-z0-9-]+$/.test(t.id)||!/^\/api\/v1\/[a-z]+\/workflows\/[a-z0-9-]+$/.test(t.path)
     || !/^[1-9][0-9]{5}$/.test(t.amount)||[t.inputHash,t.planHash].some(h=>!/^sha256:[0-9a-f]{64}$/.test(h)))
-  || amountOf(TARGETS)!==CAP) throw Error('incorrect_manifest_or_cap')
-let cursor=0
-export const GROUPS = Object.freeze(SIZES.map((size,i)=>{
-  const rows=Object.freeze(TARGETS.slice(cursor,cursor+size))
-  cursor+=size
-  if(rows.length!==size || amountOf(rows)!==LIMITS[i])throw Error('incorrect_batch_or_cap')
-  return Object.freeze({number:i+1,approval:APPROVALS[i],rows,cap:LIMITS[i]})
-}))
-if(cursor!==TARGETS.length||new Set(APPROVALS).size!==6)throw Error('incorrect_group_partition')
+  || amountOf(HISTORY_TARGETS)!==CAP) throw Error('incorrect_manifest_or_cap')
+export const SETTLED = Object.freeze(HISTORY_TARGETS.slice(0,6))
+export const TARGETS = Object.freeze(HISTORY_TARGETS.slice(6,8))
+if (TARGETS[0].id!=='workflow-experiment-milestone-readiness-v1'||TARGETS[0].amount!=='154950'
+  || TARGETS[1].id!=='workflow-material-order-readiness-v1'||TARGETS[1].amount!=='164997'
+  || amountOf(TARGETS)!==FINAL_TWO_CAP || amountOf(SETTLED)+FINAL_TWO_CAP!==BATCH1_CAP)
+  throw Error('incorrect_continuation')
+export const GROUPS = Object.freeze([
+  Object.freeze({number:1,approval:APPROVALS[0],rows:TARGETS,cap:FINAL_TWO_CAP})
+])
 export function selectGroup(confirmation) {
   const match=GROUPS.find(g=>g.approval===confirmation)
   if(!match)throw Error('approval_not_recognized')

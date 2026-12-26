@@ -1,7 +1,7 @@
-// Six sequential, individually reviewed, one-time operations. No automatic submission retries or public checkout changes.
+// Single manual continuation. Nothing from the previous six receipts is eligible.
 import { isDeepStrictEqual } from 'node:util'
 import { createCipheriv, createHmac, randomBytes } from 'node:crypto'
-import { open, rename } from 'node:fs/promises'
+import { open, readFile, rename } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { setTimeout as pause } from 'node:timers/promises'
@@ -17,8 +17,8 @@ import { receiptMatchesAuthorization } from '../lib/api-v1/base-proof.ts'
 import { MAHA_PAYEE } from '../lib/x402/merchant-identity.ts'
 import { usdcNetwork } from '../lib/x402/networks.ts'
 
-import { TARGETS, GROUPS, CAP, REPO, FILE, REF, SCOPE, WALLET, selectGroup } from './workflow-standard-46-targets.mjs'
-import { history, checkDispatch } from './workflow-standard-46-history.mjs'
+import { TARGETS, SETTLED, GROUPS, CAP, BATCH1_CAP, REPO, FILE, REF, SCOPE, WALLET, selectGroup } from './workflow-standard-46-targets.mjs'
+import { history, checkDispatch, validateContinuation } from './workflow-standard-46-history.mjs'
 
 const ORIGIN = 'https://www.mahastrategies.com'
 const CDP = 'https://api.cdp.coinbase.com/platform/v2/x402'
@@ -71,12 +71,14 @@ export function exactFromSurfaces(e, merchantRow, searchRows) {
   return exact.length>0
 }
 export async function findExact(e, merchantIndex) {
-  // Separate public query variants can have different cache ages. Both are
-  // checked against the same strict URL, method, chain, asset, amount and payee.
+  // The sixth settlement was visible under the short merchant-scoped query
+  // while exact-slug discovery lagged. Never use a substring as proof.
+  const slug=e.path.split('/').at(-1)
   const rows=await Promise.all([
     {urlSubstring:ORIGIN+e.path,payTo:MAHA_PAYEE,network:NETWORK,limit:'10'},
     {urlSubstring:e.path,network:NETWORK,limit:'10'},
-    {urlSubstring:e.path.split('/').at(-1),limit:'10'},
+    {urlSubstring:slug,limit:'10'},
+    {urlSubstring:slug.split('-').slice(0,2).join('-'),payTo:MAHA_PAYEE,network:NETWORK,limit:'10'},
   ].map(async params=>{
     const s=await read(CDP+'/discovery/search?'+new URLSearchParams(params))
     if(s.partialResults===true||!Array.isArray(s.resources)||s.resources.length>=10||s.pagination?.total>s.resources.length||s.resources.some(x=>typeof x.resource!=='string'))fail('invalid_bazaar_search')
@@ -91,6 +93,7 @@ export function budget(group) {
   return {get authorized(){return authorized},reserve(e,history) {
     if(!group.rows.includes(e)||seen.has(e.id)||history.paid.has(e.id)
       ||authorized+BigInt(e.amount)>group.cap || history.spent+BigInt(e.amount)>CAP
+      ||history.spent+BigInt(e.amount)>BATCH1_CAP
       ||history.available<BigInt(e.amount))fail('duplicate_or_unapproved_authorization')
     seen.add(e.id)
     authorized+=BigInt(e.amount)
@@ -169,36 +172,35 @@ export async function readTarget(e){
 
 // Only listing observations may be repeated; an ambiguous receipt never issues another request.
 export async function waitListing(e, probe=async t=>findExact(t,await snapshot()), delay=pause){
-  const stop=Date.now()+20*60*1000
+  const stop=Date.now()+30*60*1000
   for(let i=0;i<31&&Date.now()<stop;i++){
     if(await probe(e))return true
-    if(i<30)await delay(40000)
+    if(i<30)await delay(60000)
   }
   return false
 }
 
 export async function requirePrior(group, ledger, isListed){
-  // Success is required independently in the GitHub ordering guard. Recheck
-  // exact listings as well, including items skipped by an earlier job.
-  for(const prior of GROUPS.slice(0,group.number-1)){
-    for(const e of prior.rows){
-      if(!await isListed(e))fail('prior_listing_missing_do_not_repay')
-    }
+  if(group!==GROUPS[0])fail('unapproved_group')
+  validateContinuation(ledger)
+  for(const e of SETTLED){
+    if(!await isListed(e))fail('prior_listing_missing_do_not_repay')
   }
-  if(ledger.spent>CAP)fail('cumulative_cap_exceeded')
 }
-export async function sequence(group,{state,listed,prepare,purchase,confirm,event,after}) {
+export async function sequence(group,{state,listed,prepare,purchase,confirm,event,after,eligible}) {
   const cap=budget(group)
   for(const e of group.rows){
     const first=await state()
     if(await listed(e)){await event(e,'already_listed_no_payment');continue}
-    if(first.paid.has(e.id)){
-      await event(e,'previously_paid_no_payment')
+    if(first.paid.has(e.id)||!eligible.has(e.id)){
+      await event(e,first.paid.has(e.id)?'previously_paid_no_payment':'excluded_by_preflight_no_payment')
       if(!await confirm(e))fail('prior_payment_not_listed_do_not_repay')
       await event(e,'prior_listing_verified_no_payment')
       continue
     }
     const prepared=await prepare(e)
+    // Even a skipped first item must still be visible before the second purchase.
+    if(e===TARGETS[1]&&!await listed(TARGETS[0]))fail('first_listing_missing_do_not_pay_second')
     if(await listed(e)){await event(e,'already_listed_no_payment');continue}
     const last=await state()
     if(last.paid.has(e.id)){
@@ -222,6 +224,7 @@ export function guard(group,e=process.env){
     ||!/^\d+$/.test(e.GITHUB_RUN_ID)||!/^[0-9a-f]{40}$/.test(e.GITHUB_SHA)
     ||e.GITHUB_WORKFLOW_REF!==REPO+'/.github/workflows/'+FILE+'@'+REF||e.GITHUB_REPOSITORY!==REPO||e.GITHUB_REF!==REF
     ||e.GITHUB_RUN_ATTEMPT!=='1'||e.MAHA_BATCH_APPROVAL!==group.approval||!e.RUNNER_TEMP
+    ||e.MAHA_PLAN_FILE!==e.RUNNER_TEMP+'/batch1-final-two-plan.json'
     ||e.MAHA_BATCH_EVIDENCE!==e.RUNNER_TEMP+'/standard-46.json') fail('protected_exact_branch_and_confirmation_required')
 }
 
@@ -293,6 +296,22 @@ export async function submitOnce(e,account,store,used,prepared) {
 }
 
 
+// Retain negative decisions across steps. A disappearing listing must never
+// turn an excluded product back into a payable one after the human review.
+export function eligibleFromPlan(plan,ctx) {
+  if(plan?.sha!==ctx.GITHUB_SHA||plan?.run!==ctx.GITHUB_RUN_ID||plan?.approval!==GROUPS[0].approval
+    ||!Array.isArray(plan.rows)||plan.rows.length!==TARGETS.length)fail('invalid_unsigned_plan')
+  const allowed=new Set()
+  for(const [i,e] of TARGETS.entries()){
+    const row=plan.rows[i]
+    if(row?.id!==e.id||row.amount!==e.amount
+      ||!['unsigned_valid','already_listed_no_payment','previously_paid_no_payment'].includes(row.status))
+      fail('invalid_unsigned_plan')
+    if(row.status==='unsigned_valid')allowed.add(e.id)
+  }
+  return allowed
+}
+
 async function run(mode){
   if(!['--plan','--pay','--check-order'].includes(mode)||process.argv.length!==3)fail('explicit_mode_required')
   const group=selectGroup(process.env.MAHA_BATCH_APPROVAL)
@@ -301,19 +320,28 @@ async function run(mode){
   const refresh=history()
   if(mode==='--plan'){
     const prior=await refresh(),index=await snapshot()
+    await requirePrior(group,prior,e=>findExact(e,index))
+    const rows=[]
     let maximum=0n
     for(const e of group.rows){
       let status
       if(await findExact(e,index))status='already_listed_no_payment'
       else if(prior.paid.has(e.id))status='previously_paid_no_payment'
       else {await readTarget(e);status='unsigned_valid';maximum+=BigInt(e.amount)}
-      console.log(JSON.stringify({id:e.id,amount:e.amount,status}))
+      rows.push({id:e.id,amount:e.amount,status})
+      console.log(JSON.stringify(rows.at(-1)))
+    }
+    if(process.env.GITHUB_ACTIONS==='true'){
+      const {RUNNER_TEMP,MAHA_PLAN_FILE,GITHUB_SHA,GITHUB_RUN_ID}=process.env
+      if(!RUNNER_TEMP||MAHA_PLAN_FILE!==RUNNER_TEMP+'/batch1-final-two-plan.json')fail('invalid_plan_file')
+      await saveJson(MAHA_PLAN_FILE,{sha:GITHUB_SHA,run:GITHUB_RUN_ID,approval:group.approval,rows})
     }
     console.log(JSON.stringify({batch:group.number,cap:String(group.cap),maximumPaymentAtomic:String(maximum),through:prior.through}))
     return
   }
   guard(group)
   if(process.env.GH_TOKEN||process.env.GITHUB_TOKEN) fail('no_repository_token_in_signer')
+  const eligible=eligibleFromPlan(JSON.parse(await readFile(process.env.MAHA_PLAN_FILE,'utf8')),process.env)
 
   const k=process.env.X402_BUYER_PRIVATE_KEY?.trim(),rpc=process.env.BASE_RPC_URL?.trim()
   if(!k||!/^0x[a-f0-9]{64}$/i.test(k)||!rpc||new URL(rpc).protocol!=='https:')fail('protected_signer_or_rpc_missing')
@@ -330,7 +358,7 @@ async function run(mode){
     authorizedAtomic:'0',confirmedAtomic:'0',steps:[]}
   const save=()=>saveJson(out,log)
   const state=async()=>{
-    const h=await refresh()
+    const h=validateContinuation(await refresh())
     const balance=await client.readContract({address:usdc.asset,abi,functionName:'balanceOf',args:[account.address]})
     if(balance!==h.available)fail('wallet_and_payment_history_disagree')
     log.cumulativeSpentAtomic=String(h.spent)
@@ -353,9 +381,10 @@ async function run(mode){
     const prior=await state()
     const index=await snapshot()
     await requirePrior(group,prior,e=>findExact(e,index))
+    for(const e of group.rows)if(prior.paid.has(e.id)||await findExact(e,index))eligible.delete(e.id)
     log.cumulativeBeforeAtomic=String(prior.spent)
     await sequence(group,{
-      state,event,listed:async e=>findExact(e,await snapshot()),prepare:readTarget,
+      state,event,eligible,listed:async e=>findExact(e,await snapshot()),prepare:readTarget,
       confirm:waitListing,
       purchase:async(e,input,previous)=>{
         const step=log.steps.at(-1)
@@ -392,7 +421,8 @@ async function run(mode){
     const finalIndex=await snapshot()
     for(const e of group.rows)if(!await findExact(e,finalIndex))fail('final_snapshot_incomplete_do_not_repay')
     const final=await state()
-    if(BigInt(log.authorizedAtomic)!==BigInt(log.confirmedAtomic)||BigInt(log.confirmedAtomic)>group.cap||final.spent>CAP)
+    if(BigInt(log.authorizedAtomic)!==BigInt(log.confirmedAtomic)||BigInt(log.confirmedAtomic)>group.cap
+      ||final.spent>CAP||final.spent>BATCH1_CAP)
       fail('batch_reconciliation_mismatch_do_not_repay')
     log.state='batch_verified';await save()
     console.log(JSON.stringify({state:log.state,batch:group.number,confirmedAtomic:log.confirmedAtomic,

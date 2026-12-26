@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {CAP,TARGETS,GROUPS,APPROVALS,selectGroup,REF,FILE,REPO,amountOf,WALLET} from '../scripts/workflow-standard-46-targets.mjs'
-import {CHECKPOINT,history,verifyOrder,verifyApproval,checkDispatch,publicRpc} from '../scripts/workflow-standard-46-history.mjs'
+import {CAP,TARGETS,SETTLED,HISTORY_TARGETS,BATCH1_CAP,FINAL_TWO_CAP,GROUPS,APPROVALS,selectGroup,REF,FILE,REPO,amountOf,WALLET} from '../scripts/workflow-standard-46-targets.mjs'
+import {CHECKPOINT,history,verifyOrder,verifyApproval,checkDispatch,publicRpc,validateContinuation} from '../scripts/workflow-standard-46-history.mjs'
 const approvalSample=[{"environments":[{"id":19514682783,"name":"production-x402-canary"}],"state":"approved","user":{"id":243726721}}]
 test('no bypass, wrong account, wrong environment, absent review or superseded decision accepted',()=>{
   const row=approvalSample[0]
@@ -31,13 +31,21 @@ test('review is requested for this exact run only and only before the key step',
     }
   }finally{globalThis.fetch=f}
 })
-import {budget,contract,listingMatches,exactFromSurfaces,sequence,requirePrior,requirePassingDelivery,guard,checkResponse,validateChallenge,snapshot,waitListing,readTarget} from '../scripts/run-workflow-standard-46.mjs'
+import {budget,contract,listingMatches,findExact,eligibleFromPlan,exactFromSurfaces,sequence,requirePrior,requirePassingDelivery,guard,checkResponse,validateChallenge,snapshot,waitListing,readTarget} from '../scripts/run-workflow-standard-46.mjs'
 const first=GROUPS[0], t=first.rows[0]
 const ledger=(ids=[])=>({spent:0n,available:8286568n,paid:new Map(ids.map(id=>[id,'confirmed']))})
-test('46 approved unique IDs partitioned once, with no substitutions or movable budget',()=>{
-  assert.deepEqual(GROUPS.map(g=>g.rows.length),[8,8,8,8,7,7])
-  assert.deepEqual(GROUPS.map(g=>g.cap),[1425536n,1451870n,1462121n,1380922n,1277187n,1286806n])
-  assert.equal(amountOf(TARGETS),8284442n)
+test('46-item history, only two eligible IDs in order, no substitutions or movable budget',()=>{
+  assert.equal(HISTORY_TARGETS.length,46)
+  assert.equal(amountOf(HISTORY_TARGETS),8284442n)
+  assert.deepEqual(GROUPS.map(g=>g.rows.length),[2])
+  assert.deepEqual(GROUPS.map(g=>g.cap),[319947n])
+  assert.equal(FINAL_TWO_CAP,319947n)
+  assert.equal(amountOf(SETTLED),1105589n)
+  assert.equal(amountOf(TARGETS)+amountOf(SETTLED),BATCH1_CAP)
+  assert.equal(BATCH1_CAP,1425536n)
+  assert.deepEqual(TARGETS.map(e=>[e.id,e.amount]),[
+    ['workflow-experiment-milestone-readiness-v1','154950'],['workflow-material-order-readiness-v1','164997']])
+  assert.throws(()=>selectGroup('Standard 46 - 1 of 6 - 1.425536 USDC max - once'))
   assert.equal(CAP,8284442n)
   assert.deepEqual(GROUPS.flatMap(g=>g.rows),TARGETS)
   assert(!TARGETS.some(e=>e.id.includes('quote-history')))
@@ -48,7 +56,8 @@ test('46 approved unique IDs partitioned once, with no substitutions or movable 
     const cap=budget(g)
     const item=g.rows[0]
     assert.throws(()=>cap.reserve({...item},ledger()))
-    assert.throws(()=>cap.reserve(GROUPS[g.number%6].rows[0],ledger()))
+    for(const other of HISTORY_TARGETS.filter(e=>!TARGETS.includes(e)))assert.throws(()=>cap.reserve(other,ledger()))
+    assert.throws(()=>cap.reserve(item,{...ledger(),spent:BATCH1_CAP-BigInt(item.amount)+1n}))
     assert.throws(()=>cap.reserve(item,ledger([item.id])))
     assert.throws(()=>cap.reserve(item,{...ledger(),spent:CAP-1n}))
     assert.throws(()=>cap.reserve(item,{...ledger(),available:1n}))
@@ -62,17 +71,46 @@ function fake(change={}) {
   const calls=[], stages=[]
   return {
     calls,stages,
-    callbacks:{state:async()=>ledger(),listed:async()=>false,prepare:async e=>({id:e.id}),
+    callbacks:{state:async()=>ledger(),eligible:new Set(TARGETS.map(e=>e.id)),
+      listed:async e=>stages.some(([id,s])=>id===e.id&&s.endsWith('verified')),prepare:async e=>({id:e.id}),
       purchase:async e=>{calls.push(e.id);return {data:{overallStatus:'REQUIREMENTS_SATISFIED'}}},
       confirm:async()=>true,event:async(e,s)=>{stages.push([e.id,s])},after:async()=>{},...change}
   }
 }
-test('no authorization until prior exact listing, including batch boundaries',async()=>{
+// Already public receipt hashes, in order, from GitHub run 51926790775.
+const previousTx=[
+  '0x0c1b48458c7b7cd0dab413d3abaa7646c13b39eccb9d10951c3927fc51f9e55f',
+  '0xc9f21445454a2f3908397778be91abd8c58ebcf2f01ce5d17b2b3f7d5cff868d',
+  '0xc78dbe10ae95d18e04d1e8fa65de2209fd370379b33a921f8faf6c9b8dedd41e',
+  '0xe7b41c9eee8199fd5413aeb63701fa796f6c59b58140395600b247acd912d08e',
+  '0x08b2720fcabc8089333453078b15fe2bde510bf0d73e70db81033b1f108f6b05',
+  '0x2929799aeac49727af2a42c84e9d8f62e855e8514c697fedf4a956ad60aa76f9',
+]
+const previous=()=>({paid:new Map(SETTLED.map((e,i)=>[e.id,previousTx[i]])),spent:1105589n,available:7180979n})
+test('only the reconciled six transfers plus zero, one or two eligible payments are valid history',()=>{
+  for(let mask=0;mask<4;mask++){
+    const h=previous()
+    for(const [i,row] of TARGETS.entries())if(mask&(1<<i)){
+      h.paid.set(row.id,word(100+i))
+      h.spent+=BigInt(row.amount)
+      h.available-=BigInt(row.amount)
+    }
+    assert.strictEqual(validateContinuation(h),h)
+  }
+  for(const edit of [h=>h.paid.delete(SETTLED[0].id),h=>h.paid.set(SETTLED[4].id,previousTx[1]),
+    h=>h.paid.set(HISTORY_TARGETS[8].id,word(1)),h=>h.available++,h=>h.spent++]){
+    const h=previous();edit(h)
+    assert.throws(()=>validateContinuation(h),/do_not_repay/)
+  }
+})
+test('require all six earlier listings and serialize purchase, listing and post-settlement verification',async()=>{
   const approved=new Set()
   let waiting=null
   for(const group of GROUPS){
-    const state=ledger()
-    await requirePrior(group,state,e=>approved.has(e.id))
+    const state=previous()
+    const seen=[]
+    await requirePrior(group,state,e=>{seen.push(e);return true})
+    assert.deepEqual(seen,SETTLED)
     const {callbacks}=fake({
       purchase:async e=>{
         assert.equal(waiting,null);assert(!approved.has(e.id));waiting=e
@@ -82,22 +120,76 @@ test('no authorization until prior exact listing, including batch boundaries',as
     })
     assert.equal(await sequence(group,callbacks),group.cap)
   }
-  assert.equal(approved.size,46)
-  await assert.rejects(requirePrior(GROUPS[1],ledger(),e=>e!==t),/prior_listing_missing/)
+  assert.equal(approved.size,2)
+  await assert.rejects(requirePrior(first,previous(),e=>e!==SETTLED[5]),/prior_listing_missing/)
 })
 test('already listed, paid, listed during preflight or newly settled each skip without signing',async()=>{
   let visits=0
   const {calls,callbacks}=fake({state:async()=>ledger([first.rows[1].id]),
-    listed:async e=>e===t||e===first.rows[2]&&++visits===2})
-  assert.equal(await sequence(first,callbacks),amountOf(first.rows.slice(3)))
-  assert.deepEqual(calls,first.rows.slice(3).map(x=>x.id))
+    listed:async e=>e===t&&++visits>=2})
+  assert.equal(await sequence(first,callbacks),0n)
+  assert.deepEqual(calls,[])
   const all=fake({listed:async()=>true})
   assert.equal(await sequence(first,all.callbacks),0n)
   assert.deepEqual(all.calls,[])
   let count=0
-  const late=fake({state:async()=>ledger(++count>=2?[t.id]:[])})
-  await sequence(first,late.callbacks)
-  assert(!late.calls.includes(t.id))
+  const late=fake({state:async()=>ledger(++count>=2?[t.id]:[]),listed:async e=>e===t&&count>=2})
+  assert.equal(await sequence(first,late.callbacks),164997n)
+  assert.deepEqual(late.calls,[TARGETS[1].id])
+})
+test('all 16 paid/listed combinations: skip instead of buy, never proceed on an unlisted first payment',async()=>{
+  for(let mask=0;mask<16;mask++){
+    const paid=new Set(TARGETS.filter((_,i)=>mask&(1<<i)))
+    const visible=new Set(TARGETS.filter((_,i)=>mask&(4<<i)))
+    const expected=TARGETS.filter(e=>!paid.has(e)&&!visible.has(e))
+    const settled=[]
+    const f=fake({
+      state:async()=>ledger([...paid].map(e=>e.id)),
+      listed:async e=>visible.has(e),
+      purchase:async e=>{
+        assert(!paid.has(e)&&!visible.has(e))
+        if(e===TARGETS[1])assert(visible.has(t))
+        settled.push(e)
+        return {data:{overallStatus:'REQUIREMENTS_SATISFIED'}}
+      },
+      confirm:async e=>{if(paid.has(e))return false;visible.add(e);return true},
+    })
+    if(TARGETS.some(e=>paid.has(e)&&!visible.has(e))){
+      await assert.rejects(sequence(first,f.callbacks),/prior_payment_not_listed_do_not_repay/)
+      assert.deepEqual(settled,paid.has(t)&&!visible.has(t)?[]:expected)
+    }else{
+      assert.equal(await sequence(first,f.callbacks),amountOf(expected))
+      assert.deepEqual(settled,expected)
+    }
+    assert.equal(new Set(settled).size,settled.length)
+  }
+})
+test('a disappearing first listing halts before any second authorization, even when first skipped',async()=>{
+  for(const firstVisible of [true,false]){
+    let seen=false
+    const f=fake({listed:async e=>{
+      if(e!==t||!firstVisible||seen)return false
+      seen=true;return true
+    }})
+    await assert.rejects(sequence(first,f.callbacks),/first_listing_missing_do_not_pay_second/)
+    assert.deepEqual(f.calls,firstVisible?[]:[t.id])
+    assert(!f.stages.some(([id,state])=>id===TARGETS[1].id&&state==='authorization_reserved'))
+  }
+})
+test('unsigned plan binds this run, commit, label and two exact rows; skips never become payments',async()=>{
+  for(const status of ['previously_paid_no_payment','already_listed_no_payment']){
+    const plan={approval:first.approval,sha:ctx.GITHUB_SHA,run:ctx.GITHUB_RUN_ID,
+      rows:TARGETS.map(({id,amount},i)=>({id,amount,status:i?'unsigned_valid':status}))}
+    const eligible=eligibleFromPlan(plan,ctx)
+    assert.deepEqual([...eligible],[TARGETS[1].id])
+    const f=fake({eligible,confirm:async()=>false})
+    await assert.rejects(sequence(first,f.callbacks),/prior_payment_not_listed_do_not_repay/)
+    assert.deepEqual(f.calls,[])
+    for(const change of [{sha:'other'},{run:'999'},{approval:'different'},{rows:[]},{rows:[...plan.rows].reverse()},
+      ...[{id:SETTLED[1].id},{amount:'1'},{status:'eligible'}].map(delta=>({rows:[{...plan.rows[0],...delta},plan.rows[1]]}))]){
+      assert.throws(()=>eligibleFromPlan({...plan,...change},ctx),/invalid_unsigned_plan/)
+    }
+  }
 })
 test('stop on failed listing, paid hold, uncertain send, history error or previous unpaid gap; never retry',async()=>{
   for(const phase of ['unlisted','paid_unlisted','uncertain','hold','validation','history','after','offline']){
@@ -136,6 +228,39 @@ test('listing must agree on exact URL, method, chain, asset, amount, and payee',
   assert.equal(listingMatches({...row,resource:row.resource+'-other'},e),false)
   assert.equal(listingMatches({...row,accepts:[{...row.accepts[0],amount:'1'}]},e),false)
   assert.equal(listingMatches({...row,extensions:{}},e),false)
+})
+test('short merchant search recovers an exact listing without accepting a near match, wrong terms, or partial results',async()=>{
+  const original=globalThis.fetch, payTo='0xec84c1cd6602bbe387bc8e6f0d3c062f2762de28'
+  try{
+    for(const [e,query] of [[SETTLED[5],'maintenance-evidence'],[t,'experiment-milestone'],[TARGETS[1],'material-order']]){
+      const row={resource:'https://www.mahastrategies.com'+e.path,extensions:{bazaar:{info:{input:{method:'POST'}}}},
+        accepts:[{amount:e.amount,scheme:'exact',network:'eip155:8453',asset:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',payTo}]}
+      const probe=async (resources,partialResults=false)=>{
+        const seen=[]
+        globalThis.fetch=async (url,init)=>{
+          const u=new URL(url)
+          assert.equal(u.origin,'https://api.cdp.coinbase.com')
+          assert.equal(u.pathname,'/platform/v2/x402/discovery/search')
+          assert(!init.body&&!init.headers)
+          if(u.searchParams.get('urlSubstring')!==query)return Response.json({resources:[]})
+          assert.equal(u.searchParams.get('payTo'),payTo)
+          assert.equal(u.searchParams.get('network'),'eip155:8453')
+          seen.push(query)
+          return Response.json({resources,partialResults})
+        }
+        const found=await findExact(e,new Map())
+        assert.deepEqual(seen,[query])
+        return found
+      }
+      assert(await probe([row]))
+      assert(!await probe([{...row,resource:row.resource+'-v2'}]))
+      await assert.rejects(probe([row],true),/invalid_bazaar_search/)
+      for(const change of [{scheme:'upto'},{network:'eip155:1'},{amount:'1'},{asset:payTo},{payTo:WALLET}]){
+        await assert.rejects(probe([{...row,accepts:[{...row.accepts[0],...change}]}]),/terms_conflict/)
+      }
+      await assert.rejects(probe([row,{...row,extensions:{}}]),/terms_conflict/)
+    }
+  }finally{globalThis.fetch=original}
 })
 test('a paid hold cannot be counted as a successful workflow or trigger another purchase',()=>{
   assert.doesNotThrow(()=>requirePassingDelivery({overallStatus:'REQUIREMENTS_SATISFIED'}))
@@ -202,7 +327,7 @@ test('Base receipt must bind the exact USDC transfer to the signed nonce, recipi
 const ctx={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:REPO,GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:REF,
   GITHUB_WORKFLOW_REF:REPO+'/.github/workflows/'+FILE+'@'+REF,GITHUB_SHA:'f'.repeat(40),
   GITHUB_RUN_ID:'100',GITHUB_RUN_ATTEMPT:'1',RUNNER_TEMP:'/tmp/fake',MAHA_BATCH_APPROVAL:first.approval,
-  MAHA_BATCH_EVIDENCE:'/tmp/fake/standard-46.json'}
+  MAHA_BATCH_EVIDENCE:'/tmp/fake/standard-46.json',MAHA_PLAN_FILE:'/tmp/fake/batch1-final-two-plan.json'}
 const runsFor=g=>({
   total_count:g.number,workflow_runs:GROUPS.slice(0,g.number).map((obj,i)=>({
     event:'workflow_dispatch',head_branch:REF.slice(11),head_sha:ctx.GITHUB_SHA,run_attempt:1,run_number:i+10,id:i+100,
@@ -215,7 +340,7 @@ test('exact file, environment, run attempt, repository, branch, signer path and 
     assert.doesNotThrow(()=>guard(g,c))
     for(const k of Object.keys(c))assert.throws(()=>guard(g,{...c,[k]:'wrong'}),/protected_exact_branch/)
     assert.throws(()=>guard(g,{...c,GITHUB_RUN_ATTEMPT:'2'}))
-    assert.throws(()=>guard(g,{...c,MAHA_BATCH_APPROVAL:GROUPS[g.number%6].approval}))
+    assert.throws(()=>guard(g,{...c,MAHA_BATCH_APPROVAL:'Standard 46 - 2 of 6 - 1.451870 USDC max - once'}))
   }
 })
 test('one manual run per group in order, pinned SHA; gaps, failed, cancelled or duplicate runs stop',()=>{
@@ -259,6 +384,11 @@ test('manual gated workflow uses one key step, no dispatch or repository writes 
   assert(steps[pay-1].env.GH_TOKEN&&steps[pay-1].run.endsWith('--check-order'))
   assert(steps[pay-2].run.endsWith('--plan'))
   assert.equal(steps.filter(s=>s.run?.includes('--pay')).length,1)
+  assert.equal(steps[pay].env.MAHA_PLAN_FILE,steps[pay-2].env.MAHA_PLAN_FILE)
+  assert.equal(steps[pay].env.MAHA_PLAN_FILE,'${{ runner.temp }}/batch1-final-two-plan.json')
+  assert.equal(wf.on.workflow_dispatch.inputs.confirmation.options.length,1)
+  assert(!job.if.includes('workflow-standard-46-20261226'))
+  assert(!job.if.includes('Standard 46 - 1 of 6'))
   assert(steps.filter(s=>s.uses).every(s=>/@[a-f0-9]{40}$/.test(s.uses)))
   assert.equal(steps.at(-1).if,'always()')
   assert(!JSON.stringify(wf).match(/vercel|git push|gh workflow|--retry|rerun/i))

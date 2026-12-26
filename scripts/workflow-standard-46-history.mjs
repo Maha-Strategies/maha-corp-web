@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { MAHA_PAYEE } from '../lib/x402/merchant-identity.ts'
 import { usdcNetwork } from '../lib/x402/networks.ts'
-import { WALLET, TARGETS, GROUPS, CAP, REPO, REF, FILE } from './workflow-standard-46-targets.mjs'
+import { WALLET, HISTORY_TARGETS as TARGETS, SETTLED, GROUPS, CAP, BATCH1_CAP, REPO, REF, FILE } from './workflow-standard-46-targets.mjs'
 
 // Preflight reconciliation: 1,271 prior operator transfers through Base 74120650,
 // then 29 bounded ranges through 75424894 (only the 3 pilot receipts). No matching
@@ -14,6 +14,21 @@ export const CHECKPOINT = Object.freeze({
 })
 const requireTrue=(v,code)=>{ if(!v)throw Error(code) }
 requireTrue(createHash('sha256').update(JSON.stringify(TARGETS)).digest('hex')===CHECKPOINT.manifest,'unreconciled_manifest')
+
+// Pin the six independently reconciled workflow IDs and Base transaction hashes
+// from run 51926790775. History may also contain either or both remaining rows:
+// those are always skipped, never an invitation to spend a replacement amount.
+export function validateContinuation(h) {
+  const firstSix=SETTLED.map(t=>[t.id,h.paid.get(t.id)])
+  const digest=createHash('sha256').update(JSON.stringify(firstSix)).digest('hex')
+  requireTrue(digest==='7a2cccedf19af31f4cfc8bd735a49e7a2248a84ab9d3357885cebf56187a25fe',
+    'previous_receipts_unconfirmed_do_not_repay')
+  const batch=TARGETS.slice(0,8).filter(t=>h.paid.has(t.id))
+  const sum=batch.reduce((n,t)=>n+BigInt(t.amount),0n)
+  requireTrue(h.paid.size===batch.length&&h.spent===sum&&sum<=BATCH1_CAP&&h.available===CHECKPOINT.balance-sum,
+    'unexpected_continuation_history_do_not_repay')
+  return h
+}
 const lower=v=>typeof v==='string'?v.toLowerCase():''
 const token=usdcNetwork('eip155:8453').asset.toLowerCase()
 const addr=v=>'0x'+v.slice(2).padStart(64,'0')
