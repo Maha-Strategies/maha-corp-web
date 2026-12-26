@@ -1,4 +1,4 @@
-name: Bazaar Batch 1 final two (publisher-funded)
+name: Bazaar Batch 2 (publisher-funded)
 run-name: ${{ inputs.confirmation }}
 
 # One new dispatch; never rerun the original Batch 1. No self-dispatch, schedule, push trigger or write permissions.
@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'Experiment milestone then material order only; 0.319947 USDC total'
+        description: 'Eight fixed Batch 2 workflows only; 1.451870 USDC maximum'
         required: true
         type: choice
         options:
-          - 'Batch 1 final two - 0.319947 USDC max - once'
+          - 'Standard 46 - 2 of 6 - 1.451870 USDC max - once'
 
 permissions:
   contents: read
@@ -26,10 +26,10 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
       github.repository == 'Maha-Strategies/maha-corp-web' &&
-      github.ref == 'refs/heads/codex/workflow-standard-b1-final-two-20261226' &&
-      inputs.confirmation == 'Batch 1 final two - 0.319947 USDC max - once'
+      github.ref == 'refs/heads/codex/workflow-standard-b2-20261226' &&
+      inputs.confirmation == 'Standard 46 - 2 of 6 - 1.451870 USDC max - once'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 285
     environment: production-x402-canary
     env:
       MAHA_BATCH_APPROVAL: ${{ inputs.confirmation }}
@@ -47,15 +47,15 @@ jobs:
         run: node --experimental-strip-types --permission '--allow-fs-read=*' --test-isolation=none --test test/workflow-standard-46.test.mjs
       - name: Skip listed or previously paid items; validate prices and examples without signing
         env:
-          MAHA_PLAN_FILE: ${{ runner.temp }}/batch1-final-two-plan.json
+          MAHA_PLAN_FILE: ${{ runner.temp }}/batch2-plan.json
         run: node --experimental-strip-types scripts/run-workflow-standard-46.mjs --plan
-      - name: Require a single fresh dispatch and the human review for this exact run
+      - name: Verify both Batch 1 runs, this single dispatch and the exact human review
         env:
           GH_TOKEN: ${{ github.token }}
         run: node --experimental-strip-types scripts/run-workflow-standard-46.mjs --check-order
-      - name: Skip prior payments and listings; verify Experiment before Material; never resubmit
+      - name: Skip paid or listed workflows; verify each exact listing before the next payment
         env:
-          MAHA_PLAN_FILE: ${{ runner.temp }}/batch1-final-two-plan.json
+          MAHA_PLAN_FILE: ${{ runner.temp }}/batch2-plan.json
           BASE_RPC_URL: ${{ vars.BASE_RPC_URL }}
           X402_BUYER_PRIVATE_KEY: ${{ secrets.X402_BUYER_PRIVATE_KEY }}
           MAHA_BATCH_EVIDENCE: ${{ runner.temp }}/standard-46.json
@@ -64,7 +64,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: batch-1-final-two-${{ github.run_id }}
+          name: standard-batch-2-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/standard-46.json
             ${{ runner.temp }}/standard-46.json.encrypted.json

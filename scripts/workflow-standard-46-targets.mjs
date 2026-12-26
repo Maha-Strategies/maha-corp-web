@@ -1,15 +1,16 @@
-// The 46-item manifest is for history only. Only the last two rows of Batch 1
+// The 46-item manifest is for history only. Only the eight rows of Batch 2
 // are eligible for this fresh, separately reviewed dispatch.
 // No substitution or changing the example after approval. No credentials or raw inputs.
 export const CAP = 8284442n
-export const REF = 'refs/heads/codex/workflow-standard-b1-final-two-20261226'
+export const REF = 'refs/heads/codex/workflow-standard-b2-20261226'
 export const REPO = 'Maha-Strategies/maha-corp-web'
 export const FILE = 'evidence-matrix-paid-refresh.yml'
-export const SCOPE = 'maha-standard-46/2026-12-26/batch-1-final-two'
+export const SCOPE = 'maha-standard-46/2026-12-26/batch-2'
 export const WALLET = '0x7b7ff44288fade4a1829aba2584dfceb952146f2'
 export const BATCH1_CAP = 1425536n
-export const FINAL_TWO_CAP = 319947n
-export const APPROVALS = Object.freeze(['Batch 1 final two - 0.319947 USDC max - once'])
+export const BATCH2_CAP = 1451870n
+export const THROUGH_BATCH2 = BATCH1_CAP + BATCH2_CAP
+export const APPROVALS = Object.freeze(['Standard 46 - 2 of 6 - 1.451870 USDC max - once'])
 // [product, path, atomic price, approved plan digest, RFC 8785 synthetic request digest]
 const fixed = [
   // Group 1
@@ -72,14 +73,13 @@ if (HISTORY_TARGETS.length!==46 || ['id','path','amount'].some(f=>new Set(HISTOR
   || HISTORY_TARGETS.some(t=>!/^workflow-[a-z0-9-]+$/.test(t.id)||!/^\/api\/v1\/[a-z]+\/workflows\/[a-z0-9-]+$/.test(t.path)
     || !/^[1-9][0-9]{5}$/.test(t.amount)||[t.inputHash,t.planHash].some(h=>!/^sha256:[0-9a-f]{64}$/.test(h)))
   || amountOf(HISTORY_TARGETS)!==CAP) throw Error('incorrect_manifest_or_cap')
-export const SETTLED = Object.freeze(HISTORY_TARGETS.slice(0,6))
-export const TARGETS = Object.freeze(HISTORY_TARGETS.slice(6,8))
-if (TARGETS[0].id!=='workflow-experiment-milestone-readiness-v1'||TARGETS[0].amount!=='154950'
-  || TARGETS[1].id!=='workflow-material-order-readiness-v1'||TARGETS[1].amount!=='164997'
-  || amountOf(TARGETS)!==FINAL_TWO_CAP || amountOf(SETTLED)+FINAL_TWO_CAP!==BATCH1_CAP)
-  throw Error('incorrect_continuation')
+export const SETTLED = Object.freeze(HISTORY_TARGETS.slice(0,8))
+export const TARGETS = Object.freeze(HISTORY_TARGETS.slice(8,16))
+if (TARGETS.length!==8 || amountOf(TARGETS)!==BATCH2_CAP
+  || amountOf(SETTLED)!==BATCH1_CAP || THROUGH_BATCH2!==2877406n)
+  throw Error('incorrect_batch_two')
 export const GROUPS = Object.freeze([
-  Object.freeze({number:1,approval:APPROVALS[0],rows:TARGETS,cap:FINAL_TWO_CAP})
+  Object.freeze({number:2,approval:APPROVALS[0],rows:TARGETS,cap:BATCH2_CAP})
 ])
 export function selectGroup(confirmation) {
   const match=GROUPS.find(g=>g.approval===confirmation)

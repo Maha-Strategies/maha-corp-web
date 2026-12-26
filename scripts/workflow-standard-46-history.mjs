@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { MAHA_PAYEE } from '../lib/x402/merchant-identity.ts'
 import { usdcNetwork } from '../lib/x402/networks.ts'
-import { WALLET, HISTORY_TARGETS as TARGETS, SETTLED, GROUPS, CAP, BATCH1_CAP, REPO, REF, FILE } from './workflow-standard-46-targets.mjs'
+import { WALLET, HISTORY_TARGETS as TARGETS, SETTLED, GROUPS, CAP, THROUGH_BATCH2, REPO, REF, FILE } from './workflow-standard-46-targets.mjs'
 
 // Preflight reconciliation: 1,271 prior operator transfers through Base 74120650,
 // then 29 bounded ranges through 75424894 (only the 3 pilot receipts). No matching
@@ -15,17 +15,17 @@ export const CHECKPOINT = Object.freeze({
 const requireTrue=(v,code)=>{ if(!v)throw Error(code) }
 requireTrue(createHash('sha256').update(JSON.stringify(TARGETS)).digest('hex')===CHECKPOINT.manifest,'unreconciled_manifest')
 
-// Pin the six independently reconciled workflow IDs and Base transaction hashes
-// from run 51926790775. History may also contain either or both remaining rows:
-// those are always skipped, never an invitation to spend a replacement amount.
+// Match the eight verified [workflow ID, Base transaction] pairs in manifest
+// order, including both the initial run and its separate two-item completion.
+// Later matching transfers can only reduce the set eligible for this batch.
 export function validateContinuation(h) {
-  const firstSix=SETTLED.map(t=>[t.id,h.paid.get(t.id)])
-  const digest=createHash('sha256').update(JSON.stringify(firstSix)).digest('hex')
-  requireTrue(digest==='7a2cccedf19af31f4cfc8bd735a49e7a2248a84ab9d3357885cebf56187a25fe',
+  const previous=SETTLED.map(t=>[t.id,h.paid.get(t.id)])
+  const digest=createHash('sha256').update(JSON.stringify(previous)).digest('hex')
+  requireTrue(digest==='3d162e26b410071ddefa8484f70b7bfd62c7e169751746414292eee7a2804258',
     'previous_receipts_unconfirmed_do_not_repay')
-  const batch=TARGETS.slice(0,8).filter(t=>h.paid.has(t.id))
+  const batch=TARGETS.slice(0,16).filter(t=>h.paid.has(t.id))
   const sum=batch.reduce((n,t)=>n+BigInt(t.amount),0n)
-  requireTrue(h.paid.size===batch.length&&h.spent===sum&&sum<=BATCH1_CAP&&h.available===CHECKPOINT.balance-sum,
+  requireTrue(h.paid.size===batch.length&&h.spent===sum&&sum<=THROUGH_BATCH2&&h.available===CHECKPOINT.balance-sum,
     'unexpected_continuation_history_do_not_repay')
   return h
 }
@@ -110,20 +110,31 @@ export function history(rpc=publicRpc, clock=Date.now) {
   }
 }
 
-// One run per group. A cancelled, failed, duplicate, out-of-order or re-run
-// dispatch must not open access to the next signing step.
+// Only the two reconciled historical records are accepted. The original job
+// stopped during a listing wait and was NOT rerun. Both histories are checked
+// here, and their eight transfer pins and listings are required separately.
+export const PREVIOUS=Object.freeze([
+  Object.freeze({id:51926790775,branch:'codex/workflow-standard-46-20261226',sha:'152c9435e9497c9ce4eeb6552b9e9cec4afd2830',
+    title:'Standard 46 - 1 of 6 - 1.425536 USDC max - once',conclusion:'failure'}),
+  Object.freeze({id:51938399558,branch:'codex/workflow-standard-b1-final-two-20261226',sha:'29200b5263ebed054d879546305c0c038b7b8924',
+    title:'Batch 1 final two - 0.319947 USDC max - once',conclusion:'success'}),
+])
+export function verifyPrevious(expected,runs) {
+  const r=runs?.workflow_runs?.[0]
+  requireTrue(PREVIOUS.includes(expected)&&runs?.total_count===1&&Array.isArray(runs.workflow_runs)
+    &&runs.workflow_runs.length===1&&r?.id===expected.id&&r.event==='workflow_dispatch'
+    &&r.head_branch===expected.branch&&r.head_sha===expected.sha&&r.display_title===expected.title
+    &&r.run_attempt===1&&r.status==='completed'&&r.conclusion===expected.conclusion,
+    'unreconciled_previous_run')
+}
+
 export function verifyOrder(batch,runs,ctx) {
-  requireTrue(GROUPS.includes(batch)&&Number.isSafeInteger(runs?.total_count)
-    &&runs.total_count===batch.number&&Array.isArray(runs.workflow_runs)
-    &&runs.workflow_runs.length===runs.total_count,'unexpected_dispatch_count')
-  const ordered=[...runs.workflow_runs].sort((a,b)=>a.run_number-b.run_number)
-  for(const [i,r] of ordered.entries()){
-    requireTrue(r.event==='workflow_dispatch'&&r.head_branch===REF.slice(11)&&r.head_sha===ctx.GITHUB_SHA&&r.run_attempt===1
-      &&r.display_title===GROUPS[i].approval&&Number.isSafeInteger(r.run_number)&&(!i||r.run_number>ordered[i-1].run_number),
-      'unexpected_dispatch_identity')
-    if(i===batch.number-1) requireTrue(String(r.id)===ctx.GITHUB_RUN_ID&&r.status==='in_progress','wrong_current_run')
-    else requireTrue(r.status==='completed'&&r.conclusion==='success','prior_batch_not_verified')
-  }
+  requireTrue(batch===GROUPS[0]&&runs?.total_count===1&&Array.isArray(runs.workflow_runs)
+    &&runs.workflow_runs.length===1,'unexpected_dispatch_count')
+  const r=runs.workflow_runs[0]
+  requireTrue(r?.event==='workflow_dispatch'&&r.head_branch===REF.slice(11)&&r.head_sha===ctx.GITHUB_SHA
+    &&r.run_attempt===1&&r.display_title===batch.approval&&Number.isSafeInteger(r.run_number)
+    &&String(r.id)===ctx.GITHUB_RUN_ID&&r.status==='in_progress'&&r.conclusion===null,'unexpected_dispatch_identity')
 }
 // Account and environment IDs, not credentials. A different reviewer, a
 // bypass, or an approval recorded on a different run does not count.
@@ -142,7 +153,8 @@ export async function checkDispatch(batch,ctx=process.env) {
     requireTrue(r.ok,'dispatch_lookup_failed')
     return r.json()
   }
-  const query=new URLSearchParams({branch:REF.slice(11),event:'workflow_dispatch',per_page:'10'})
-  verifyOrder(batch,await get('workflows/'+FILE+'/runs?'+query),ctx)
+  const runs=branch=>get('workflows/'+FILE+'/runs?'+new URLSearchParams({branch,event:'workflow_dispatch',per_page:'10'}))
+  for(const expected of PREVIOUS) verifyPrevious(expected,await runs(expected.branch))
+  verifyOrder(batch,await runs(REF.slice(11)),ctx)
   verifyApproval(await get('runs/'+ctx.GITHUB_RUN_ID+'/approvals'))
 }

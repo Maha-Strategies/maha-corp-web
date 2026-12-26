@@ -1,4 +1,4 @@
-// Single manual continuation. Nothing from the previous six receipts is eligible.
+// One manual Batch 2 dispatch. The eight previous workflows are never payable.
 import { isDeepStrictEqual } from 'node:util'
 import { createCipheriv, createHmac, randomBytes } from 'node:crypto'
 import { open, readFile, rename } from 'node:fs/promises'
@@ -17,7 +17,7 @@ import { receiptMatchesAuthorization } from '../lib/api-v1/base-proof.ts'
 import { MAHA_PAYEE } from '../lib/x402/merchant-identity.ts'
 import { usdcNetwork } from '../lib/x402/networks.ts'
 
-import { TARGETS, SETTLED, GROUPS, CAP, BATCH1_CAP, REPO, FILE, REF, SCOPE, WALLET, selectGroup } from './workflow-standard-46-targets.mjs'
+import { TARGETS, SETTLED, GROUPS, CAP, THROUGH_BATCH2, REPO, FILE, REF, SCOPE, WALLET, selectGroup } from './workflow-standard-46-targets.mjs'
 import { history, checkDispatch, validateContinuation } from './workflow-standard-46-history.mjs'
 
 const ORIGIN = 'https://www.mahastrategies.com'
@@ -93,7 +93,7 @@ export function budget(group) {
   return {get authorized(){return authorized},reserve(e,history) {
     if(!group.rows.includes(e)||seen.has(e.id)||history.paid.has(e.id)
       ||authorized+BigInt(e.amount)>group.cap || history.spent+BigInt(e.amount)>CAP
-      ||history.spent+BigInt(e.amount)>BATCH1_CAP
+      ||history.spent+BigInt(e.amount)>THROUGH_BATCH2
       ||history.available<BigInt(e.amount))fail('duplicate_or_unapproved_authorization')
     seen.add(e.id)
     authorized+=BigInt(e.amount)
@@ -189,7 +189,7 @@ export async function requirePrior(group, ledger, isListed){
 }
 export async function sequence(group,{state,listed,prepare,purchase,confirm,event,after,eligible}) {
   const cap=budget(group)
-  for(const e of group.rows){
+  for(const [i,e] of group.rows.entries()){
     const first=await state()
     if(await listed(e)){await event(e,'already_listed_no_payment');continue}
     if(first.paid.has(e.id)||!eligible.has(e.id)){
@@ -199,8 +199,10 @@ export async function sequence(group,{state,listed,prepare,purchase,confirm,even
       continue
     }
     const prepared=await prepare(e)
-    // Even a skipped first item must still be visible before the second purchase.
-    if(e===TARGETS[1]&&!await listed(TARGETS[0]))fail('first_listing_missing_do_not_pay_second')
+    // Every completed or skipped row needs a verified exact listing. Check
+    // the immediately preceding listing again before any new authorization.
+    if(cap.authorized===0n&&!await listed(SETTLED.at(-1)))fail('prior_listing_missing_do_not_repay')
+    if(i>0&&!await listed(group.rows[i-1]))fail('previous_listing_missing_do_not_pay_next')
     if(await listed(e)){await event(e,'already_listed_no_payment');continue}
     const last=await state()
     if(last.paid.has(e.id)){
@@ -224,7 +226,7 @@ export function guard(group,e=process.env){
     ||!/^\d+$/.test(e.GITHUB_RUN_ID)||!/^[0-9a-f]{40}$/.test(e.GITHUB_SHA)
     ||e.GITHUB_WORKFLOW_REF!==REPO+'/.github/workflows/'+FILE+'@'+REF||e.GITHUB_REPOSITORY!==REPO||e.GITHUB_REF!==REF
     ||e.GITHUB_RUN_ATTEMPT!=='1'||e.MAHA_BATCH_APPROVAL!==group.approval||!e.RUNNER_TEMP
-    ||e.MAHA_PLAN_FILE!==e.RUNNER_TEMP+'/batch1-final-two-plan.json'
+    ||e.MAHA_PLAN_FILE!==e.RUNNER_TEMP+'/batch2-plan.json'
     ||e.MAHA_BATCH_EVIDENCE!==e.RUNNER_TEMP+'/standard-46.json') fail('protected_exact_branch_and_confirmation_required')
 }
 
@@ -333,7 +335,7 @@ async function run(mode){
     }
     if(process.env.GITHUB_ACTIONS==='true'){
       const {RUNNER_TEMP,MAHA_PLAN_FILE,GITHUB_SHA,GITHUB_RUN_ID}=process.env
-      if(!RUNNER_TEMP||MAHA_PLAN_FILE!==RUNNER_TEMP+'/batch1-final-two-plan.json')fail('invalid_plan_file')
+      if(!RUNNER_TEMP||MAHA_PLAN_FILE!==RUNNER_TEMP+'/batch2-plan.json')fail('invalid_plan_file')
       await saveJson(MAHA_PLAN_FILE,{sha:GITHUB_SHA,run:GITHUB_RUN_ID,approval:group.approval,rows})
     }
     console.log(JSON.stringify({batch:group.number,cap:String(group.cap),maximumPaymentAtomic:String(maximum),through:prior.through}))
@@ -422,7 +424,7 @@ async function run(mode){
     for(const e of group.rows)if(!await findExact(e,finalIndex))fail('final_snapshot_incomplete_do_not_repay')
     const final=await state()
     if(BigInt(log.authorizedAtomic)!==BigInt(log.confirmedAtomic)||BigInt(log.confirmedAtomic)>group.cap
-      ||final.spent>CAP||final.spent>BATCH1_CAP)
+      ||final.spent>CAP||final.spent>THROUGH_BATCH2)
       fail('batch_reconciliation_mismatch_do_not_repay')
     log.state='batch_verified';await save()
     console.log(JSON.stringify({state:log.state,batch:group.number,confirmedAtomic:log.confirmedAtomic,
