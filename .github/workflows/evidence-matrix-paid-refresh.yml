@@ -1,50 +1,74 @@
 name: Evidence Matrix publisher-funded refresh
+run-name: ${{ inputs.confirmation }}
 
-# Manual one-time operation only. No schedule, no deployment, no Vercel build.
+# Six separate dispatches. No self-dispatch, schedule, push trigger or write permissions.
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'PUBLISHER_FUNDED_MATRIX_ONCE_MAX_0_05_USDC'
+        description: 'Choose the NEXT group only: 46 total, 8.284442 USDC maximum'
         required: true
-        type: string
+        type: choice
+        options:
+          - 'Standard 46 - 1 of 6 - 1.425536 USDC max - once'
+          - 'Standard 46 - 2 of 6 - 1.451870 USDC max - once'
+          - 'Standard 46 - 3 of 6 - 1.462121 USDC max - once'
+          - 'Standard 46 - 4 of 6 - 1.380922 USDC max - once'
+          - 'Standard 46 - 5 of 6 - 1.277187 USDC max - once'
+          - 'Standard 46 - 6 of 6 - 1.286806 USDC max - once'
 
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: production-x402-bazaar-canary
   cancel-in-progress: false
+  queue: max
 
 jobs:
-  refresh:
-    if: github.run_attempt == 1
+  standard-46:
+    name: ${{ inputs.confirmation }}
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      github.repository == 'Maha-Strategies/maha-corp-web' &&
+      github.ref == 'refs/heads/codex/workflow-standard-46-20261226' &&
+      contains(fromJSON('["Standard 46 - 1 of 6 - 1.425536 USDC max - once","Standard 46 - 2 of 6 - 1.451870 USDC max - once","Standard 46 - 3 of 6 - 1.462121 USDC max - once","Standard 46 - 4 of 6 - 1.380922 USDC max - once","Standard 46 - 5 of 6 - 1.277187 USDC max - once","Standard 46 - 6 of 6 - 1.286806 USDC max - once"]'), inputs.confirmation)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 240
     environment: production-x402-canary
     env:
-      BASE_RPC_URL: ${{ vars.BASE_RPC_URL }}
-      MATRIX_REFRESH_CONFIRMATION: ${{ inputs.confirmation }}
-      MATRIX_REFRESH_OUTPUT_PATH: ${{ github.workspace }}/matrix-refresh-evidence.json
+      MAHA_BATCH_APPROVAL: ${{ inputs.confirmation }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Test fixed payment boundaries
-        run: node --experimental-strip-types --test test/evidence-matrix-refresh.test.ts
-      - name: Read-only live preflight
-        run: node --experimental-strip-types scripts/run-evidence-matrix-refresh.ts
-      - name: Publisher-funded purchase once
+          package-manager-cache: false
+      - run: npm install --global npm@11.17.0 --ignore-scripts
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test payment boundaries offline
+        run: node --experimental-strip-types --permission '--allow-fs-read=*' --test-isolation=none --test test/workflow-standard-46.test.mjs
+      - name: Skip listed or previously paid items; validate prices and examples without signing
+        run: node --experimental-strip-types scripts/run-workflow-standard-46.mjs --plan
+      - name: Require one dispatch per group in order, same commit and all preceding groups successful
         env:
+          GH_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types scripts/run-workflow-standard-46.mjs --check-order
+      - name: One authorization per eligible workflow; verify each Base receipt and listing before proceeding
+        env:
+          BASE_RPC_URL: ${{ vars.BASE_RPC_URL }}
           X402_BUYER_PRIVATE_KEY: ${{ secrets.X402_BUYER_PRIVATE_KEY }}
-        run: node --experimental-strip-types scripts/run-evidence-matrix-refresh.ts --pay
-      - name: Preserve sanitized settlement evidence
+          MAHA_BATCH_EVIDENCE: ${{ runner.temp }}/standard-46.json
+        run: node --experimental-strip-types scripts/run-workflow-standard-46.mjs --pay
+      - name: Preserve redacted evidence and encrypted recovery records
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: evidence-matrix-refresh-${{ github.run_id }}
-          path: ${{ env.MATRIX_REFRESH_OUTPUT_PATH }}
-          if-no-files-found: warn
+          name: standard-46-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/standard-46.json
+            ${{ runner.temp }}/standard-46.json.encrypted.json
+          if-no-files-found: error
           retention-days: 90
